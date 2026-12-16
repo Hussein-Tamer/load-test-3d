@@ -26,8 +26,19 @@ button{cursor:pointer}
 .strip h1{font-size:clamp(20px,4.5vw,30px);line-height:1.1;margin:0;font-weight:700;flex:1}
 .strip small{display:block;font-size:13px;font-weight:500;opacity:.85;margin-top:2px}
 .sync{font-size:13px;background:rgba(255,255,255,.16);border-radius:999px;padding:4px 12px;white-space:nowrap}
-.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:10px 16px;background:var(--zone);border-bottom:1px solid var(--line)}
-.bar select{flex:1 1 220px;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:0 10px;font-size:16px}
+.bar{display:flex;gap:8px;flex-wrap:nowrap;align-items:center;padding:8px 12px;background:var(--zone);border-bottom:1px solid var(--line)}
+.dd{position:relative;flex:none}
+.ddb{min-height:40px;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:0 12px;font-weight:600;font-size:14px;white-space:nowrap}
+.ddb[aria-expanded=true]{background:var(--blue);color:#fff;border-color:var(--blue)}
+.ddl{position:absolute;top:calc(100% + 6px);inset-inline-end:0;z-index:20;min-width:210px;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 30px rgba(0,0,0,.18);padding:6px;display:flex;flex-direction:column}
+.ddl[hidden]{display:none}
+.ddl button,.ddl label{display:flex;align-items:center;gap:8px;min-height:42px;border:0;background:transparent;border-radius:8px;padding:0 10px;font-size:14.5px;text-align:start;cursor:pointer;width:100%;white-space:nowrap}
+.ddl button:hover,.ddl label:hover{background:var(--zone)}
+.ddl button.on{color:var(--blue);font-weight:700}
+.ddl button.on::after{content:"✓";margin-inline-start:auto}
+.ddl hr{border:0;border-top:1px solid var(--line);margin:4px 2px}
+.ddl small{font-size:11.5px;color:var(--mut);padding:6px 10px 2px}
+.bar select{flex:1 1 160px;min-height:40px;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:0 10px;font-size:16px}
 .btn{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:0 14px;font-weight:600;font-size:15px}
 .btn.pri{background:var(--blue);border-color:var(--blue);color:#fff}
 .btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #7c9cff;outline-offset:1px}
@@ -40,11 +51,17 @@ button{cursor:pointer}
 </header>
 <div class="bar">
   <select id="testSel" aria-label="الاختبار"></select>
-  <button class="btn" id="editTest">بيانات الاختبار</button>
-  <button class="btn" id="newTest">+ اختبار جديد</button>
-  <button class="btn pri" id="pdfBtn">تصدير PDF</button>
-  <button class="btn" id="expJson">نسخة من البيانات</button>
-  <label class="btn" id="impLbl" style="display:inline-flex;align-items:center">استيراد بيانات<input type="file" id="impJson" accept=".json,application/json" hidden></label>
+  <div class="dd">
+    <button class="ddb" id="mainMenuB" aria-haspopup="true" aria-expanded="false">☰ القائمة</button>
+    <div class="ddl" id="mainMenu" hidden>
+      <button id="pdfBtn">⬇ تصدير PDF</button>
+      <button id="editTest">✎ بيانات الاختبار</button>
+      <button id="newTest">＋ اختبار جديد</button>
+      <hr>
+      <button id="expJson">⤓ نسخة من البيانات</button>
+      <label id="impLbl">⤒ استيراد بيانات<input type="file" id="impJson" accept=".json,application/json" hidden></label>
+    </div>
+  </div>
 </div>
 <p class="note" id="banner" hidden></p>
 
@@ -98,11 +115,16 @@ body.under .ax{display:none}
 .tg{font:600 12px "IBM Plex Sans Arabic";background:#fff;color:#0b1220;border-radius:8px;padding:2px 8px;box-shadow:0 2px 8px rgba(0,0,0,.18);white-space:nowrap;pointer-events:auto;cursor:pointer;border:2px solid transparent}
 .tg.sel{border-color:var(--blue)}
 .tg i{font-style:normal;font-size:11px;display:block}
+.tg i:empty{display:none}
+@media(max-width:600px){.tg{font-size:11px;padding:1px 6px}.tg i{font-size:10px}}
 
 .gr{display:flex;gap:6px;font:700 11px "IBM Plex Sans Arabic";background:#111827;color:#fde047;border-radius:6px;padding:1px 6px;white-space:nowrap;direction:ltr}
 .gr span{color:#fff;font-weight:500;margin-inline-end:4px}
 .v3col{display:flex;flex-direction:column;min-width:0}
-.tools{display:flex;gap:6px;flex-wrap:wrap;padding:6px 8px;background:var(--zone);border-bottom:1px solid var(--line)}
+.tools{display:flex;gap:10px;align-items:center;padding:5px 8px;background:var(--zone);border-bottom:1px solid var(--line);font-size:13px}
+.tools input{flex:1;accent-color:var(--blue)}
+.tools b{min-width:64px;font-weight:700;font-size:13px}
+.tools .ddb{min-height:34px;font-size:13px}
 .chip{min-height:34px;border-radius:999px;border:1px solid var(--line);background:var(--card);padding:0 11px;font-weight:600;font-size:13px;white-space:nowrap}
 .chip{flex:none}
 @media(max-width:600px){.tools{gap:5px;padding:5px 6px}.chip{min-height:30px;font-size:12px;padding:0 9px}}
@@ -122,16 +144,25 @@ body.under .ax{display:none}
 </style>
 <section class="stage">
   <div class="v3col">
-  <div class="tools" role="toolbar" aria-label="أدوات النموذج">
-      <button class="chip on" data-mode="view">عرض</button>
-      <button class="chip" data-mode="slab">+ بلاطة</button>
-      <button class="chip" data-mode="beam">+ كمرة</button>
-      <button class="chip" id="camTop">مسقط</button>
-      <button class="chip" id="camAll">منظور</button>
-      <button class="chip" id="camUnder">👁 من تحت</button>
-      <button class="chip on" id="exT">تكبير ×150</button>
-      <button class="chip" id="vsBtn" aria-expanded="false">⚙ العرض</button>
+  <div class="tools">
+    <div class="dd">
+      <button class="ddb" id="toolMenuB" aria-haspopup="true" aria-expanded="false">⚙ أدوات</button>
+      <div class="ddl" id="toolMenu" hidden style="inset-inline-end:auto;inset-inline-start:0">
+        <small>إضافة عنصر</small>
+        <button data-mode="slab">＋ بلاطة</button>
+        <button data-mode="beam">＋ كمرة</button>
+        <button data-mode="view" class="on">بدون إضافة (عرض)</button>
+        <hr><small>الزاوية</small>
+        <button id="camAll">منظور</button>
+        <button id="camTop">مسقط من فوق</button>
+        <button id="camUnder">👁 من تحت السقف</button>
+        <hr>
+        <button id="exT" class="on">تكبير الهبوط ×150</button>
+        <button id="vsBtn" aria-expanded="false">إعدادات العرض…</button>
+      </div>
     </div>
+    <input type="range" id="stg" min="0" max="6" step="1" value="5" aria-label="مرحلة التحميل"><b id="stgT"></b>
+  </div>
   <div id="v3">
     <div class="vs" id="vs" hidden>
       <label>جودة الرسم<select id="vq"><option value="1">عادية (أسرع)</option><option value="2">عالية</option><option value="3">فائقة</option></select></label>
@@ -142,11 +173,10 @@ body.under .ax{display:none}
     </div>
     <div class="hint" id="hint" hidden></div>
   </div>
-  <div class="sbar"><span>المرحلة</span><input type="range" id="stg" min="0" max="6" step="1" value="5" aria-label="مرحلة التحميل"><b id="stgT"></b></div>
   </div>
 
 <style>
-.side{border-inline-start:1px solid var(--line);display:flex;flex-direction:column;max-height:calc(min(62vh,600px) + 92px);min-height:360px}
+.side{border-inline-start:1px solid var(--line);display:flex;flex-direction:column;max-height:calc(min(62vh,600px) + 46px);min-height:360px}
 .side h2{font-size:17px;margin:0;padding:12px 14px 6px;display:flex;justify-content:space-between;align-items:center}
 .side h2 span{font-size:13px;color:var(--mut);font-weight:500}
 #list{overflow:auto;padding:0 10px 10px;display:flex;flex-direction:column;gap:6px}
@@ -568,7 +598,7 @@ const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffe
 const VS = Object.assign({ q: 2, t: 1, h: 2.6, d: 1.6, a: 20, hd: 1 }, (() => { try { return JSON.parse(localStorage.getItem('lt-view') || '{}'); } catch (_) { return {}; } })());
 const pr = () => Math.min(3, Math.max(1, devicePixelRatio * (VS.q === 1 ? .75 : VS.q === 3 ? 1.5 : 1)));
 renderer.setPixelRatio(pr());
-renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = .95;
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 host.prepend(renderer.domElement);
 const lr = new CSS2DRenderer(); lr.domElement.className = 'lbl'; host.appendChild(lr.domElement);
@@ -605,7 +635,7 @@ const COLS = [...COLS_L, ...COLS_L.map(([x, y]) => [1602 - x, y])];
 const tex = new THREE.TextureLoader().load('tex.jpg'); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
 const TB = [250, 225, 1352, 880];
 const matSlab = new THREE.MeshStandardMaterial({ map: concTex, color: '#e6e8ea', roughness: .92 });
-const matTop = new THREE.MeshStandardMaterial({ map: tex, roughness: 1 });
+const matTop = new THREE.MeshStandardMaterial({ map: tex, color: '#dfe4ea', roughness: 1 });
 const matGhost = new THREE.MeshStandardMaterial({ map: concTex, color: '#dfe3e8', transparent: true, opacity: .3, depthWrite: false, roughness: .95 });
 const matCol = new THREE.MeshStandardMaterial({ map: concTex, color: '#c3c8ce', roughness: .9 });
 const matBeam = new THREE.MeshStandardMaterial({ map: concTex, color: '#d3d7dc', roughness: .9 });
@@ -651,13 +681,14 @@ function buildBuilding() {
   for (let k = 1; k < n; k++) for (const r of RECTS) box(r, k * FL, matGhost);
   const inside = (px, py) => RECTS.some(r => px >= r[0] - 2 && px <= r[2] + 2 && py >= r[1] - 2 && py <= r[3] + 2);
   const bD = .45, bW = .22;
+  const inHole = (px, py) => holes.some(h => px > h[0] + 2 && px < h[2] - 2 && py > h[1] + 2 && py < h[3] - 2);
   for (let k = 1; k <= n; k++) {
     const yb = k * FL - TS - bD / 2, mat = k === n ? matBeam : matGhost;
-    NX.forEach((px, i) => { for (let j = 0; j < LY.length - 1; j++) { const a = LY[j], b = LY[j + 1]; if (!inside(px, a) || !inside(px, b) || !inside(px, (a + b) / 2)) continue; const L = (b - a) * K; const m = new THREE.Mesh(new THREE.BoxGeometry(bW, bD, L), mat); m.position.set(X(px), yb, Z((a + b) / 2)); m.castShadow = m.receiveShadow = k === n; bld.add(m); } });
-    LY.forEach((py, j) => { for (let i = 0; i < NX.length - 1; i++) { const a = NX[i], b = NX[i + 1]; if (!inside(a, py) || !inside(b, py) || !inside((a + b) / 2, py)) continue; const L = (b - a) * K; const m = new THREE.Mesh(new THREE.BoxGeometry(L, bD, bW), mat); m.position.set(X((a + b) / 2), yb, Z(py)); m.castShadow = m.receiveShadow = k === n; bld.add(m); } });
+    NX.forEach((px, i) => { for (let j = 0; j < LY.length - 1; j++) { const a = LY[j], b = LY[j + 1]; if (!inside(px, a) || !inside(px, b) || !inside(px, (a + b) / 2) || (k === n && inHole(px, (a + b) / 2))) continue; const L = (b - a) * K; const m = new THREE.Mesh(new THREE.BoxGeometry(bW, bD, L), mat); m.position.set(X(px), yb, Z((a + b) / 2)); m.castShadow = m.receiveShadow = k === n; bld.add(m); } });
+    LY.forEach((py, j) => { for (let i = 0; i < NX.length - 1; i++) { const a = NX[i], b = NX[i + 1]; if (!inside(a, py) || !inside(b, py) || !inside((a + b) / 2, py) || (k === n && inHole((a + b) / 2, py))) continue; const L = (b - a) * K; const m = new THREE.Mesh(new THREE.BoxGeometry(L, bD, bW), mat); m.position.set(X((a + b) / 2), yb, Z(py)); m.castShadow = m.receiveShadow = k === n; bld.add(m); } });
   }
   for (let k = 0; k < n; k++) for (const [x, y] of COLS) { const c = new THREE.Mesh(colGeo, matCol); c.castShadow = c.receiveShadow = true; c.position.set(X(x), k * FL + (FL - TS) / 2, Z(y)); bld.add(c); }
-  const dash = new THREE.LineDashedMaterial({ color: '#334155', dashSize: .5, gapSize: .25, transparent: true, opacity: .45 });
+  const dash = new THREE.LineDashedMaterial({ color: '#1e3a8a', dashSize: .6, gapSize: .3, transparent: true, opacity: .28 });
   const yG = ROOF + .02, zA = Z(200), zB = Z(905), xA = X(225), xB = X(1380);
   NX.forEach((px, i) => { const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(X(px), yG, zA), new THREE.Vector3(X(px), yG, zB)]), dash); l.computeLineDistances(); gridG.add(l); label(ar(NUMS[i]), X(px), yG, zA - .5, 'ax', gridG); label(ar(NUMS[i]), X(px), yG, zB + .5, 'ax', gridG); });
   LY.forEach((py, i) => { const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(xA, yG, Z(py)), new THREE.Vector3(xB, yG, Z(py))]), dash); l.computeLineDistances(); gridG.add(l); label(LETS[i], xA - .5, yG, Z(py), 'ax', gridG); label(LETS[i], xB + .5, yG, Z(py), 'ax', gridG); });
@@ -765,7 +796,7 @@ function updateScene() {
     for (let i = 0; i < p.count; i++) { const x = base[i * 3], y = base[i * 3 + 1], z = base[i * 3 + 2]; p.setXYZ(i, x, y - v / 1000 * ex * fz(x, z), z); }
     p.needsUpdate = true; o.m.geometry.computeVertexNormals();
     o.m.material.color.set(c.st === 'none' ? IDLE : st[2]); if (underMode) o.m.material.color.lerp(new THREE.Color('#e6e8ea'), .55);
-    o.tagEl.innerHTML = `${o.idx + 1}. ${esc(e.name || '')}<i style="color:${st[2]}">${[st[1], c.pct != null ? Math.round(c.pct * 100) + '%' : ''].filter(Boolean).join(' · ') || '&nbsp;'}</i>`;
+    o.tagEl.innerHTML = `${o.idx + 1}. ${esc(e.name || '')}<i style="color:${st[2]}">${[st[1], c.pct != null ? Math.round(c.pct * 100) + '%' : ''].filter(Boolean).join(' · ') }</i>`;
     const per = beam ? 10 : 30, cnt = Math.round(BAGF[s] * per * 4), cols = beam ? 1 : 6;
     for (let i = 0; i < cnt; i++) {
       const L = Math.floor(i / per), j = i % per, r = Math.floor(j / cols), cc = j % cols, rows = per / cols;
@@ -781,20 +812,21 @@ function updateScene() {
 }
 function highlight() { for (const [id, o] of meshes) { o.tagEl.classList.toggle('sel', id === S.sel); o.m.material.emissive?.set(id === S.sel ? '#1b2f7a' : '#000000'); } }
 $('stg').addEventListener('input', e => { S.stage = +e.target.value; updateScene(); });
-$('exT').addEventListener('click', () => { EX = EX === 1 ? 150 : 1; $('exT').classList.toggle('on', EX !== 1); $('exT').textContent = EX === 1 ? 'حجم حقيقي' : 'تكبير ×150'; updateScene(); });
+$('exT').addEventListener('click', () => { EX = EX === 1 ? 150 : 1; $('exT').classList.toggle('on', EX !== 1); $('exT').textContent = 'تكبير الهبوط ×150'; updateScene(); });
 
 /* camera */
 let curView = 'all', fly = null;
 function limits(under) {
   if (under) { controls.minPolarAngle = Math.PI * .52; controls.maxPolarAngle = Math.PI * .97; controls.minDistance = .08; controls.maxDistance = 3.2; matGhost.opacity = 1; matGhost.depthWrite = true; matGhost.transparent = false; }
-  else { controls.minPolarAngle = 0; controls.maxPolarAngle = Math.PI * .495; controls.minDistance = 4; controls.maxDistance = 90; matGhost.opacity = .3; matGhost.depthWrite = false; matGhost.transparent = true; }
+  else { controls.minPolarAngle = 0; controls.maxPolarAngle = Math.PI * .495; controls.minDistance = 4; controls.maxDistance = 140; matGhost.opacity = .3; matGhost.depthWrite = false; matGhost.transparent = true; }
   matGhost.needsUpdate = true; underMode = under; if (typeof meshes !== 'undefined') updateScene(); document.body.classList.toggle('under', under); $('camUnder').classList.toggle('on', under);
 }
 let underMode = false;
 function underView(id) {
   const o = meshes.get(id || S.sel) || [...meshes.values()][0]; if (!o) { showBanner('اختار عنصر ليه مكان الأول.'); return; }
   const P = o.m.position, floorY = ROOF - FL, along = o.m.userData.along;
-  const eye = new THREE.Vector3(P.x + (along ? 1.6 : .4), floorY + 1.65, P.z + (along ? .5 : 1.7));
+  const { w: ow, d: od, beam: ob } = o.m.userData;
+  const eye = ob ? new THREE.Vector3(P.x + (along ? 1.4 : .3), floorY + 1.6, P.z + (along ? .3 : 1.4)) : new THREE.Vector3(P.x + Math.min(.4, ow * .15), floorY + 1.6, P.z + Math.min(1.1, od * .38));
   const tgt = new THREE.Vector3(P.x, o.under - .25, P.z);
   limits(true); if (EX !== 1) $('exT').click();
   fly = { p0: camera.position.clone(), t0: controls.target.clone(), p1: eye, t1: tgt, k: 0 };
@@ -812,6 +844,17 @@ function applyHD() { document.querySelector('table.rd').classList.toggle('hideD'
 $('dColT').addEventListener('click', () => { VS.hd = VS.hd ? 0 : 1; try { localStorage.setItem('lt-view', JSON.stringify(VS)); } catch (_) {} applyHD(); });
 applyHD();
 $('vsBtn').addEventListener('click', () => { const h = $('vs').hidden = !$('vs').hidden; $('vsBtn').setAttribute('aria-expanded', String(!h)); $('vsBtn').classList.toggle('on', !h); });
+$('v3').addEventListener('pointerdown', ev => { if (!$('vs').hidden && !$('vs').contains(ev.target)) { $('vs').hidden = true; $('vsBtn').classList.remove('on'); } });
+/* dropdown menus */
+function dd(btnId, listId) {
+  const b = $(btnId), l = $(listId);
+  const close = () => { l.hidden = true; b.setAttribute('aria-expanded', 'false'); };
+  b.addEventListener('click', ev => { ev.stopPropagation(); const open = l.hidden; document.querySelectorAll('.ddl').forEach(x => x.hidden = true); document.querySelectorAll('.ddb').forEach(x => x.setAttribute('aria-expanded', 'false')); l.hidden = !open; b.setAttribute('aria-expanded', String(open)); });
+  l.addEventListener('click', ev => { if (ev.target.closest('button') || ev.target.closest('label')) setTimeout(close, 0); });
+  document.addEventListener('click', ev => { if (!l.hidden && !l.contains(ev.target) && ev.target !== b) close(); });
+  document.addEventListener('keydown', ev => { if (ev.key === 'Escape') close(); });
+}
+dd('mainMenuB', 'mainMenu'); dd('toolMenuB', 'toolMenu');
 $('vq').addEventListener('change', e => { VS.q = +e.target.value; applyVS(); });
 $('vt').addEventListener('change', e => { VS.t = +e.target.value; applyVS(); });
 for (const k of ['h', 'd', 'a']) $('v' + k).addEventListener('input', e => { VS[k] = +e.target.value; applyVS(); });
@@ -819,7 +862,8 @@ applyVS(true);
 $('e_under').addEventListener('click', () => { underView(S.sel); $('v3').scrollIntoView({ behavior: 'smooth', block: 'center' }); });
 function setView(v, instant) {
   curView = v; limits(false);
-  const views = { all: [[-25, ROOF + 18, 33], [0, ROOF - 2.5, 0]], top: [[0.01, ROOF + 32, .5], [0, ROOF, 0]] };
+  const f = Math.max(1, 1.2 / Math.max(.4, camera.aspect));
+  const views = { all: [[-25 * f, ROOF + 18 * f, 33 * f], [0, ROOF - 2.5, 0]], top: [[0.01, ROOF + 32 * Math.max(1, 1.6 / Math.max(.4, camera.aspect)), .5], [0, ROOF, 0]] };
   const [p, t] = views[v] || views.all;
   if (instant) { camera.position.set(...p); controls.target.set(...t); return; }
   fly = { p0: camera.position.clone(), t0: controls.target.clone(), p1: new THREE.Vector3(...p), t1: new THREE.Vector3(...t), k: 0 };
@@ -886,7 +930,7 @@ function loadScript(src) { return new Promise((res, rej) => { if (document.query
 function vcls(st) { return st === 'ok' ? 'ok' : (st === 'ko' || st === 'ko2') ? 'ko' : 'wa'; }
 async function exportPdf() {
   const t = curTest(); if (!t) return;
-  const btn = $('pdfBtn'); btn.disabled = true; btn.textContent = 'بيتجهّز…';
+  const btn = $('pdfBtn'); btn.disabled = true; btn.textContent = 'بيتجهّز…'; $('mainMenuB').textContent = '⏳ PDF…';
   try {
     await Promise.all([loadScript('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js'), loadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js')]);
     await document.fonts.ready;
@@ -976,7 +1020,7 @@ async function exportPdf() {
     const name = `اختبار تحميل - عمارة ${t.bld || ''} - الدور ${fl} - عملية ${t.op || ''}.pdf`.replace(/[\\/:*?"<>|]/g, '-');
     await saveFile(name, blob);
   } catch (err) { showBanner('تعذّر تجهيز الـ PDF، فتأكد من الاتصال وحاول تاني.'); }
-  finally { btn.disabled = false; btn.textContent = 'تصدير PDF'; }
+  finally { btn.disabled = false; btn.textContent = '⬇ تصدير PDF'; $('mainMenuB').textContent = '☰ القائمة'; }
 }
 $('pdfBtn').addEventListener('click', exportPdf);
 $('expJson').addEventListener('click', () => {
