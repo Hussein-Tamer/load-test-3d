@@ -71,6 +71,19 @@ button{cursor:pointer}
     <label>الموقع / المشروع<input id="f_site"></label>
     <label class="wide">ملاحظات<textarea id="f_notes" rows="2"></textarea></label>
   </div>
+  <h2 style="margin-top:16px">التوقيعات في التقرير</h2>
+  <div class="fg">
+    <label>الصفة 1<input id="f_s1r"></label><label>الاسم 1<input id="f_s1n"></label>
+    <label>الصفة 2<input id="f_s2r"></label><label>الاسم 2<input id="f_s2n"></label>
+    <label>الصفة 3<input id="f_s3r"></label><label>الاسم 3<input id="f_s3n"></label>
+  </div>
+  <p class="small" style="font-size:12.5px;color:var(--mut)">سيب الصفة فاضية عشان التوقيع ده مايظهرش في الـ PDF.</p>
+  <h2 style="margin-top:16px">صورة أماكن الاختبار في التقرير</h2>
+  <div class="fg">
+    <label>زاوية الصورة<select id="f_pdfView"><option value="top">مسقط من فوق (المحاور أوضح)</option><option value="all">منظور</option><option value="current">زي ما أنا شايف دلوقتي</option></select></label>
+    <label>المحاور في الصورة<select id="f_pdfAxes"><option value="1">تظهر</option><option value="0">لا</option></select></label>
+    <label>أسماء العناصر في الصورة<select id="f_pdfTags"><option value="1">تظهر بعيد عن العنصر</option><option value="num">أرقام بس</option><option value="0">لا</option></select></label>
+  </div>
   <div class="row"><button class="btn" id="closeDet">إغلاق</button><button class="btn" id="delTest" style="color:var(--ko)">حذف الاختبار</button></div>
 </section>
 
@@ -81,7 +94,7 @@ button{cursor:pointer}
 .lbl{position:absolute;inset:0;pointer-events:none;direction:ltr;overflow:hidden}
 .lbl>div{left:0;top:0;direction:rtl}
 body.under .ax{display:none}
-.ax{font:600 11px "IBM Plex Sans Arabic";width:20px;height:20px;border-radius:50%;border:1.3px solid #475569;background:#fff;color:#334155;display:grid;place-items:center;line-height:1}
+.ax{font:600 calc(var(--axs,20px)*.55) "IBM Plex Sans Arabic";width:var(--axs,20px);height:var(--axs,20px);border-radius:50%;border:1.3px solid #475569;background:#fff;color:#334155;display:grid;place-items:center;line-height:1}
 .tg{font:600 12px "IBM Plex Sans Arabic";background:#fff;color:#0b1220;border-radius:8px;padding:2px 8px;box-shadow:0 2px 8px rgba(0,0,0,.18);white-space:nowrap;pointer-events:auto;cursor:pointer;border:2px solid transparent}
 .tg.sel{border-color:var(--blue)}
 .tg i{font-style:normal;font-size:11px;display:block}
@@ -92,6 +105,12 @@ body.under .ax{display:none}
 .tools>*{pointer-events:auto}
 .chip{min-height:40px;border-radius:999px;border:1px solid var(--line);background:var(--card);padding:0 14px;font-weight:600;font-size:14px;box-shadow:0 2px 8px rgba(0,0,0,.08)}
 .chip.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+.vs{position:absolute;top:60px;left:10px;z-index:4;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;width:min(300px,calc(100% - 20px));display:flex;flex-direction:column;gap:8px;font-size:13px;box-shadow:0 8px 24px rgba(0,0,0,.18)}
+.vs[hidden]{display:none}
+.vs label{display:flex;flex-direction:column;gap:3px}
+.vs select{min-height:40px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font-size:16px}
+.vs input{accent-color:var(--blue)}
+.vs p{margin:0;color:var(--mut);font-size:12px}
 .hint{position:absolute;bottom:64px;right:10px;left:10px;z-index:3;background:rgba(18,64,224,.92);color:#fff;border-radius:10px;padding:8px 12px;font-size:14px;text-align:center}
 .hint[hidden]{display:none}
 .sbar{position:absolute;bottom:10px;right:10px;left:10px;z-index:3;background:var(--card);border-radius:12px;padding:6px 12px;display:flex;gap:10px;align-items:center;box-shadow:0 4px 14px rgba(0,0,0,.12);font-size:13px}
@@ -108,6 +127,15 @@ body.under .ax{display:none}
       <button class="chip" id="camAll">منظور</button>
       <button class="chip" id="camUnder">👁 من تحت السقف</button>
       <button class="chip on" id="exT">تكبير الهبوط ×150</button>
+      <button class="chip" id="vsBtn" aria-expanded="false">⚙ إعدادات العرض</button>
+    </div>
+    <div class="vs" id="vs" hidden>
+      <label>جودة الرسم<select id="vq"><option value="1">عادية (أسرع)</option><option value="2">عالية</option><option value="3">فائقة</option></select></label>
+      <label>أسماء العناصر<select id="vt"><option value="1">تظهر</option><option value="0">مخفية</option></select></label>
+      <label>ارتفاع الاسم فوق العنصر: <b id="vhT"></b><input type="range" id="vh" min="0.8" max="6" step="0.2"></label>
+      <label>بُعد الاسم عن العنصر: <b id="vdT"></b><input type="range" id="vd" min="0" max="5" step="0.2"></label>
+      <label>حجم دواير المحاور: <b id="vaT"></b><input type="range" id="va" min="14" max="34" step="1"></label>
+      <p>الإعدادات دي بتتحفظ على الجهاز ده.</p>
     </div>
     <div class="hint" id="hint" hidden></div>
     <div class="sbar"><span>المرحلة</span><input type="range" id="stg" min="0" max="6" step="1" value="5" aria-label="مرحلة التحميل"><b id="stgT"></b></div>
@@ -217,7 +245,7 @@ table.rd{width:100%;border-collapse:collapse;font-size:14px}
 .pg .ok{color:#15803d;font-weight:700}.pg .ko{color:#b91c1c;font-weight:700}.pg .wa{color:#b45309;font-weight:700}
 .pg img{max-width:100%;border:1px solid #dfe4ee;border-radius:6px}
 .sig{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:26px;font-size:13px;text-align:center}
-.sig div{border-top:1px solid #0b1220;padding-top:6px}
+.sig div{border-top:1px solid #0b1220;padding-top:6px;line-height:1.7}
 </style>
 <div id="pdfRoot" aria-hidden="true"></div>
 
@@ -388,11 +416,13 @@ function renderTests() {
   const t = curTest();
   $('sub').textContent = t ? `عمارة ${t.bld || '—'} · عملية ${t.op || '—'} · سقف الدور ${FLOORS[t.floor] ?? '—'}${t.date ? ' · ' + t.date : ''}` : 'أنشئ اختبارًا للبدء';
 }
-const FIELDS = ['title', 'op', 'bld', 'floor', 'date', 'lab', 'con', 'site', 'notes'];
+const FIELDS = ['title', 'op', 'bld', 'floor', 'date', 'lab', 'con', 'site', 'notes', 's1r', 's1n', 's2r', 's2n', 's3r', 's3n', 'pdfView', 'pdfAxes', 'pdfTags'];
+const TDEF = { s1r: 'مهندس الشركة', s1n: 'م. تقى ناصر أحمد', s2r: 'الاستشاري', s2n: 'م. علي — مهندس استشاري جامعة الفيوم', s3r: 'ممثل جهة الاختبار', s3n: '', pdfView: 'top', pdfAxes: '1', pdfTags: '1' };
+const tv = (t, f) => (t && t[f] != null) ? t[f] : (TDEF[f] ?? '');
 $('f_floor').innerHTML = FLOORS.map((f, i) => `<option value="${i}">سقف الدور ${f}</option>`).join('');
 function renderDetails() {
   const t = curTest(); if (!t) return;
-  for (const f of FIELDS) { const el = $('f_' + f); if (document.activeElement !== el) el.value = t[f] ?? ''; }
+  for (const f of FIELDS) { const el = $('f_' + f); if (document.activeElement !== el) el.value = tv(t, f); }
 }
 for (const f of FIELDS) $('f_' + f).addEventListener('input', ev => {
   const t = curTest(); if (!t) return;
@@ -407,7 +437,7 @@ $('newTest').addEventListener('click', () => {
   const p = curTest() || {};
   const id = uid();
   const n = S.tests.size + 1;
-  S.tests.set(id, { title: `اختبار ${n}`, op: p.op || '728', bld: p.bld || '1206', floor: p.floor ?? 2, date: new Date().toLocaleDateString('en-CA'), lab: p.lab || '', con: p.con || '', site: p.site || '', notes: '', created: new Date().toISOString() });
+  S.tests.set(id, { title: `اختبار ${n}`, op: p.op || '728', bld: p.bld || '1206', floor: p.floor ?? 2, date: new Date().toLocaleDateString('en-CA'), lab: p.lab || '', con: p.con || '', site: p.site || '', notes: '', ...Object.fromEntries(Object.keys(TDEF).map(k => [k, tv(p, k)])), created: new Date().toISOString() });
   S.cur = id; try { localStorage.setItem('lt-cur', id); } catch (_) {}
   flush('tests', id); renderTests(); renderDetails(); $('det').hidden = false; rebuildScene(); renderList(); renderEditor();
   $('f_title').focus();
@@ -531,7 +561,9 @@ $('e_del').addEventListener('click', () => {
 /* ================= 3D ================= */
 const host = $('v3');
 const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+const VS = Object.assign({ q: 2, t: 1, h: 2.6, d: 1.6, a: 20 }, (() => { try { return JSON.parse(localStorage.getItem('lt-view') || '{}'); } catch (_) { return {}; } })());
+const pr = () => Math.min(3, Math.max(1, devicePixelRatio * (VS.q === 1 ? .75 : VS.q === 3 ? 1.5 : 1)));
+renderer.setPixelRatio(pr());
 host.prepend(renderer.domElement);
 const lr = new CSS2DRenderer(); lr.domElement.className = 'lbl'; host.appendChild(lr.domElement);
 const scene = new THREE.Scene();
@@ -676,9 +708,10 @@ function rebuildScene() {
     m.userData = { ...m.userData, id, w, d, beam, base: m.geometry.attributes.position.array.slice() };
     elG.add(m);
     const tagEl = document.createElement('div'); tagEl.className = 'tg'; tagEl.addEventListener('click', () => select(id, true));
-    const tag = new CSS2DObject(tagEl); tag.position.set(m.position.x, ROOF + 1.6, m.position.z); elG.add(tag);
-    const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(m.position.x, ROOF + .05, m.position.z), new THREE.Vector3(m.position.x, ROOF + 1.45, m.position.z)]), new THREE.LineBasicMaterial({ color: '#1240e0' }));
-    elG.add(line);
+    const tp = new THREE.Vector3(m.position.x + VS.d * .6, ROOF + VS.h, m.position.z + VS.d);
+    const tag = new CSS2DObject(tagEl); tag.position.copy(tp); tag.visible = !!VS.t; elG.add(tag);
+    const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(m.position.x, ROOF + .05, m.position.z), new THREE.Vector3(tp.x, tp.y - .15, tp.z)]), new THREE.LineBasicMaterial({ color: '#1240e0' }));
+    line.visible = !!VS.t; elG.add(line);
     const n = beam ? 40 : 120;
     const bags = new THREE.InstancedMesh(bagGeo, bagMat, n); bags.count = 0; elG.add(bags);
     const floorY = ROOF - FL, under = beam ? ROOF - Math.min(1.2, Math.max(.3, (num(e.t) || 700) / 1000)) : ROOF - TS;
@@ -686,7 +719,7 @@ function rebuildScene() {
     const off = beam ? (along ? [[0, -.35], [0, .35]] : [[-.35, 0], [.35, 0]]) : [[-.3, 0], [.3, 0]];
     const gs = off.map(([dx, dz], k) => gauge(elG, P.x + dx, P.z + dz, beam ? floorY + .04 : floorY, under, beam, 'ساعة ' + (k + 1), beam && along ? Math.PI / 2 : 0));
     if (beam) { const pl = new THREE.Mesh(new THREE.BoxGeometry(.9, .04, .5), M.wood); pl.position.set(P.x, floorY + .9, P.z); elG.add(pl); }
-    meshes.set(id, { m, tagEl, bags, idx, gs, under });
+    meshes.set(id, { m, tagEl, tag, line, tp, bags, idx, gs, under });
   });
   updateScene(); highlight();
 }
@@ -740,6 +773,19 @@ function underView(id) {
   fly = { p0: camera.position.clone(), t0: controls.target.clone(), p1: eye, t1: tgt, k: 0 };
 }
 $('camUnder').addEventListener('click', () => underView());
+function applyVS(first) {
+  $('vq').value = VS.q; $('vt').value = VS.t; $('vh').value = VS.h; $('vd').value = VS.d; $('va').value = VS.a;
+  $('vhT').textContent = (+VS.h).toFixed(1) + ' م'; $('vdT').textContent = (+VS.d).toFixed(1) + ' م'; $('vaT').textContent = VS.a + 'px';
+  host.style.setProperty('--axs', VS.a + 'px');
+  renderer.setPixelRatio(pr()); renderer.setSize(host.clientWidth, host.clientHeight, false);
+  try { localStorage.setItem('lt-view', JSON.stringify(VS)); } catch (_) {}
+  if (!first) rebuildScene();
+}
+$('vsBtn').addEventListener('click', () => { const h = $('vs').hidden = !$('vs').hidden; $('vsBtn').setAttribute('aria-expanded', String(!h)); $('vsBtn').classList.toggle('on', !h); });
+$('vq').addEventListener('change', e => { VS.q = +e.target.value; applyVS(); });
+$('vt').addEventListener('change', e => { VS.t = +e.target.value; applyVS(); });
+for (const k of ['h', 'd', 'a']) $('v' + k).addEventListener('input', e => { VS[k] = +e.target.value; applyVS(); });
+applyVS(true);
 $('e_under').addEventListener('click', () => { underView(S.sel); $('v3').scrollIntoView({ behavior: 'smooth', block: 'center' }); });
 function setView(v, instant) {
   curView = v; limits(false);
@@ -815,15 +861,49 @@ async function exportPdf() {
     await Promise.all([loadScript('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js'), loadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js')]);
     await document.fonts.ready;
     const prevView = [camera.position.clone(), controls.target.clone()]; const prevSel = S.sel, prevUnder = underMode;
-    S.sel = null; highlight(); setView('all', true); controls.update(); renderer.render(scene, camera);
-    const cv0 = document.createElement('canvas'); cv0.width = renderer.domElement.width; cv0.height = renderer.domElement.height;
-    const cx = cv0.getContext('2d'); cx.drawImage(renderer.domElement, 0, 0);
-    const sc = cv0.width / renderer.domElement.clientWidth;
-    for (const [id, o] of meshes) { const e = S.els.get(id); if (!e) continue; const v = o.m.position.clone(); v.y = ROOF + .2; v.project(camera);
-      const x = (v.x + 1) / 2 * cv0.width, y = (1 - v.y) / 2 * cv0.height, r = 13 * sc;
-      cx.fillStyle = ST[calc(e).st][2]; cx.beginPath(); cx.arc(x, y - r * 1.6, r, 0, 7); cx.fill(); cx.strokeStyle = '#fff'; cx.lineWidth = 2 * sc; cx.stroke();
-      cx.fillStyle = '#fff'; cx.font = `700 ${14 * sc}px sans-serif`; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillText(String(o.idx + 1), x, y - r * 1.6); }
-    const shot = cv0.toDataURL('image/jpeg', .85);
+    S.sel = null; highlight();
+    const vmode = tv(t, 'pdfView');
+    if (vmode !== 'current' || underMode) setView(vmode === 'top' ? 'top' : 'all', true);
+    if (vmode === 'top') { camera.position.set(0.01, ROOF + 26, .3); controls.target.set(0, ROOF, 0); }
+    controls.update();
+    const W0 = host.clientWidth, H0 = host.clientHeight, PR0 = renderer.getPixelRatio();
+    const SW = 1600, SH = vmode === 'top' ? 1000 : 1050;
+    const tagsVis = [...meshes.values()].map(o => o.tag.visible);
+    for (const o of meshes.values()) { o.tag.visible = false; }
+    gridG.traverse(o => { if (o.isCSS2DObject) o.visible = false; });
+    renderer.setPixelRatio(1); renderer.setSize(SW, SH, false); camera.aspect = SW / SH;
+    if (vmode === 'top') { const span = 31, fov = camera.fov * Math.PI / 180; camera.position.y = ROOF + Math.max(span / camera.aspect, 18) / 2 / Math.tan(fov / 2) * 1.14; }
+    camera.updateProjectionMatrix(); renderer.render(scene, camera);
+    const cv0 = document.createElement('canvas'); cv0.width = SW; cv0.height = SH;
+    const cx = cv0.getContext('2d'); cx.drawImage(renderer.domElement, 0, 0, SW, SH);
+    const P2 = v3 => { const v = v3.clone().project(camera); return [(v.x + 1) / 2 * SW, (1 - v.y) / 2 * SH, v.z]; };
+    const FONT = '"IBM Plex Sans Arabic",sans-serif';
+    if (tv(t, 'pdfAxes') !== '0') {
+      const yG = ROOF + .02, zA = Z(200), zB = Z(905), xA = X(225), xB = X(1380);
+      const bub = (txt, v3) => { const [x, y, z] = P2(v3); if (z > 1) return; const r = 15; cx.fillStyle = '#fff'; cx.strokeStyle = '#1e293b'; cx.lineWidth = 2; cx.beginPath(); cx.arc(x, y, r, 0, 7); cx.fill(); cx.stroke(); cx.fillStyle = '#0b1220'; cx.font = `700 15px ${FONT}`; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillText(txt, x, y + 1); };
+      NX.forEach((px, i) => { bub(NUMS[i], new THREE.Vector3(X(px), yG, zA - .6)); bub(NUMS[i], new THREE.Vector3(X(px), yG, zB + .6)); });
+      LY.forEach((py, i) => { bub(LETS[i], new THREE.Vector3(xA - .6, yG, Z(py))); bub(LETS[i], new THREE.Vector3(xB + .6, yG, Z(py))); });
+    }
+    const tmode = tv(t, 'pdfTags');
+    for (const [id, o] of meshes) {
+      const e = S.els.get(id); if (!e) continue; const col = ST[calc(e).st][2];
+      const [ex, ey] = P2(new THREE.Vector3(o.m.position.x, ROOF + .05, o.m.position.z));
+      cx.strokeStyle = col; cx.lineWidth = 5; cx.setLineDash([]);
+      const b = new THREE.Box3().setFromObject(o.m), corners = [[b.min.x, b.min.z], [b.max.x, b.min.z], [b.max.x, b.max.z], [b.min.x, b.max.z]].map(([x, z]) => P2(new THREE.Vector3(x, ROOF + .06, z)));
+      cx.beginPath(); corners.forEach(([x, y], k) => k ? cx.lineTo(x, y) : cx.moveTo(x, y)); cx.closePath(); cx.stroke();
+      if (tmode === '0') continue;
+      const off = vmode === 'top' ? [95, -85] : [80, -110];
+      const lx = ex + off[0], ly = ey + off[1];
+      cx.strokeStyle = '#0b1220'; cx.lineWidth = 2; cx.beginPath(); cx.moveTo(ex, ey); cx.lineTo(lx, ly); cx.stroke();
+      const label = tmode === 'num' ? String(o.idx + 1) : `${o.idx + 1}. ${e.name || ''}`;
+      cx.font = `700 20px ${FONT}`; cx.direction = 'rtl'; const tw = cx.measureText(label).width + 26, th = 36;
+      cx.fillStyle = '#ffffff'; cx.strokeStyle = col; cx.lineWidth = 3; cx.beginPath(); cx.roundRect(lx - tw / 2, ly - th / 2, tw, th, 8); cx.fill(); cx.stroke();
+      cx.fillStyle = '#0b1220'; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillText(label, lx, ly + 1); cx.direction = 'ltr';
+    }
+    const shot = cv0.toDataURL('image/jpeg', .93);
+    renderer.setPixelRatio(PR0); renderer.setSize(W0, H0, false); camera.aspect = W0 / H0; camera.updateProjectionMatrix();
+    meshes.forEach((o, k) => {}); [...meshes.values()].forEach((o, k) => o.tag.visible = tagsVis[k]);
+    gridG.traverse(o => { if (o.isCSS2DObject) o.visible = true; });
     camera.position.copy(prevView[0]); controls.target.copy(prevView[1]); limits(prevUnder); S.sel = prevSel; highlight();
     const els = testEls();
     const fl = FLOORS[t.floor] ?? '';
@@ -843,10 +923,14 @@ async function exportPdf() {
       <table><tr><th>المرحلة</th><th>نسبة الحمل</th><th>قراءة ساعة 1</th><th>قراءة ساعة 2</th><th>هبوط 1</th><th>هبوط 2</th><th>متوسط الهبوط</th><th>% من الحد</th></tr>
       ${STG.map((s, k) => `<tr><td class="r">${s}</td><td>${['0%', '25%', '50%', '75%', '100%', '100%', '0%'][k]}</td><td>${esc((e.g1 || [])[k] || '—')}</td><td>${esc((e.g2 || [])[k] || '—')}</td><td>${f2(c.d1[k])}</td><td>${f2(c.d2[k])}</td><td><b>${f2(c.av[k])}</b></td><td>${k > 0 && k < 6 && c.av[k] != null && c.lim ? Math.round(c.av[k] / c.lim * 100) + '%' : '—'}</td></tr>`).join('')}</table>
       <p class="${vcls(c.st)}" style="margin:6px 0 0;font-size:13px">${esc(c.txt)}</p>${e.note ? `<p style="font-size:12px;margin:4px 0 0">ملاحظة: ${esc(e.note)}</p>` : ''}`; };
+    const sigs = [1, 2, 3].map(k => [tv(t, 's' + k + 'r'), tv(t, 's' + k + 'n')]).filter(([r]) => String(r).trim());
+    const sigHtml = sigs.length ? `<div class="sig" style="grid-template-columns:repeat(${sigs.length},1fr)">${sigs.map(([r, n]) => `<div><b>${esc(r)}</b><br>${esc(n) || '&nbsp;'}<br><span style="color:#5b6478;font-size:11px">التوقيع: ..................</span></div>`).join('')}</div>` : '';
     const pages = [];
-    pages.push(`<h1>نتائج اختبار التحميل — عمارة ${esc(t.bld)} · سقف الدور ${esc(fl)}</h1><h2>تفاصيل العملية</h2>${meta}<h2>ملخص النتائج</h2>${summary}<h2>أماكن الاختبار</h2><img src="${shot}" style="max-height:330px;display:block;margin:0 auto"><p style="font-size:11px;color:#5b6478;margin:4px 0 0;text-align:center">الأرقام على الصورة هي أرقام العناصر في جدول الملخص · نموذج تقريبي من لوحة المحاور</p>`);
-    for (let i = 0; i < els.length; i += 2) pages.push(els.slice(i, i + 2).map(([, e], k) => elTable(e, i + k)).join('<div style="height:14px"></div>') + (i + 2 >= els.length ? '<div class="sig"><div>مهندس الشركة</div><div>مهندس الإشراف</div><div>ممثل جهة الاختبار</div></div>' : ''));
-    if (!els.length) pages[0] += '<div class="sig"><div>مهندس الشركة</div><div>مهندس الإشراف</div><div>ممثل جهة الاختبار</div></div>';
+    pages.push(`<h1>نتائج اختبار التحميل — عمارة ${esc(t.bld)} · سقف الدور ${esc(fl)}</h1><h2>تفاصيل العملية</h2>${meta}<h2>ملخص النتائج</h2>${summary}`);
+    pages.push(`<h2 style="margin-top:0">أماكن الاختبار — سقف الدور ${esc(fl)}</h2><img src="${shot}" style="width:100%;display:block;margin:0 auto"><p style="font-size:11px;color:#5b6478;margin:4px 0 0;text-align:center">الأرقام على الصورة هي أرقام العناصر في جدول الملخص · نموذج تقريبي من لوحة المحاور</p>
+      <table style="margin-top:12px"><tr><th>#</th><th>العنصر</th><th>المكان</th><th>الحكم</th></tr>${els.map(([, e], i) => { const c = calc(e); return `<tr><td>${i + 1}</td><td class="r">${esc(e.name)}</td><td class="r">${esc(locText(e))}</td><td class="${vcls(c.st)}">${ST[c.st][1]}</td></tr>`; }).join('')}</table>`);
+    for (let i = 0; i < els.length; i += 2) pages.push(els.slice(i, i + 2).map(([, e], k) => elTable(e, i + k)).join('<div style="height:14px"></div>') + (i + 2 >= els.length ? sigHtml : ''));
+    if (!els.length) pages[0] += sigHtml;
     const root = $('pdfRoot');
     root.innerHTML = pages.map((p, i) => `<div class="pg">${p}${foot(i + 1, pages.length)}</div>`).join('');
     await new Promise(r => setTimeout(r, 120));
