@@ -36,7 +36,7 @@ button{cursor:pointer}
 </style>
 <header class="strip">
   <h1>اختبارات تحميل الأسقف<small id="sub">عمارة 1206 · عملية 728 · قطاع (ج) غرب المطار</small></h1>
-  <span class="sync" id="sync">جاري التحميل…</span>
+  <span class="sync" id="sync">…</span>
 </header>
 <div class="bar">
   <select id="testSel" aria-label="الاختبار"></select>
@@ -77,11 +77,11 @@ button{cursor:pointer}
     <label>الصفة 2<input id="f_s2r"></label><label>الاسم 2<input id="f_s2n"></label>
     <label>الصفة 3<input id="f_s3r"></label><label>الاسم 3<input id="f_s3n"></label>
   </div>
-  <p class="small" style="font-size:12.5px;color:var(--mut)">سيب الصفة فاضية عشان التوقيع ده مايظهرش في الـ PDF.</p>
   <h2 style="margin-top:16px">صورة أماكن الاختبار في التقرير</h2>
   <div class="fg">
     <label>زاوية الصورة<select id="f_pdfView"><option value="top">مسقط من فوق (المحاور أوضح)</option><option value="all">منظور</option><option value="current">زي ما أنا شايف دلوقتي</option></select></label>
     <label>المحاور في الصورة<select id="f_pdfAxes"><option value="1">تظهر</option><option value="0">لا</option></select></label>
+    <label>أعمدة الهبوط في جدول القراءات<select id="f_pdfDefl"><option value="1">تظهر</option><option value="0">مخفية</option></select></label>
     <label>أسماء العناصر في الصورة<select id="f_pdfTags"><option value="1">تظهر بعيد عن العنصر</option><option value="num">أرقام بس</option><option value="0">لا</option></select></label>
   </div>
   <div class="row"><button class="btn" id="closeDet">إغلاق</button><button class="btn" id="delTest" style="color:var(--ko)">حذف الاختبار</button></div>
@@ -135,7 +135,6 @@ body.under .ax{display:none}
       <label>ارتفاع الاسم فوق العنصر: <b id="vhT"></b><input type="range" id="vh" min="0.8" max="6" step="0.2"></label>
       <label>بُعد الاسم عن العنصر: <b id="vdT"></b><input type="range" id="vd" min="0" max="5" step="0.2"></label>
       <label>حجم دواير المحاور: <b id="vaT"></b><input type="range" id="va" min="14" max="34" step="1"></label>
-      <p>الإعدادات دي بتتحفظ على الجهاز ده.</p>
     </div>
     <div class="hint" id="hint" hidden></div>
     <div class="sbar"><span>المرحلة</span><input type="range" id="stg" min="0" max="6" step="1" value="5" aria-label="مرحلة التحميل"><b id="stgT"></b></div>
@@ -188,6 +187,7 @@ table.rd{width:100%;border-collapse:collapse;font-size:14px}
 .rd input{width:100%;min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--bg);text-align:center;font-size:16px;direction:ltr;color:var(--ink)}
 .rd input.flag{border-color:#f59e0b;background:light-dark(#fffbeb,#2a2010)}
 .rd .dv{font-weight:700;direction:ltr}
+.rd.hideD .dcol{display:none}
 .rd .pc{font-size:12px;color:var(--mut);display:block}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:8px}
 .seg button{border:0;background:transparent;min-height:40px;padding:0 12px;font-size:14px}
@@ -215,17 +215,17 @@ table.rd{width:100%;border-collapse:collapse;font-size:14px}
         <label>البحر Lt (مم)<input id="e_Lt" inputmode="decimal"></label>
         <label id="e_t_l">السمك t (مم)<input id="e_t" inputmode="decimal"></label>
       </div>
-      <p class="small">الحد المسموح = Lt² ÷ (20000 × t). البحر المقترح محسوب تقريبيًا من اللوحة، فعدّله حسب اللوحات الإنشائية. للبلاطة: البحر الأصغر والسمك. للكمرة: طولها وعمقها الكلي.</p>
       <label class="small" style="display:flex;flex-direction:column;gap:4px;margin-top:8px">ملاحظات العنصر<textarea id="e_note" rows="2" style="border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:6px 10px;font-size:16px;color:var(--ink)"></textarea></label>
     </div>
     <div class="box">
       <h3>القراءات</h3>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between">
       <div class="seg" role="group" aria-label="نوع القراءة">
         <button data-m="raw">قراءة الساعة كما هي</button><button data-m="defl">الهبوط مباشرة</button>
       </div>
-      <div class="scroll"><table class="rd"><thead><tr><th>المرحلة</th><th>ساعة 1</th><th>ساعة 2</th><th>الهبوط (مم)</th></tr></thead><tbody id="e_rows"></tbody></table></div>
-      <p class="small" id="e_modeHint"></p>
-      <p class="flagnote" id="e_flag" hidden>الخانات المعلّمة بالبرتقالي منقولة من ورقة الموقع والرقم فيها مكتوب فوق رقم تاني. راجعها، والعلامة هتختفي لما تعدّل الخانة.</p>
+      <button class="btn" id="dColT" style="min-height:40px;margin-bottom:8px"></button>
+      </div>
+      <div class="scroll"><table class="rd"><thead><tr><th>المرحلة</th><th>ساعة 1</th><th>ساعة 2</th><th class="dcol">الهبوط (مم)</th></tr></thead><tbody id="e_rows"></tbody></table></div>
     </div>
   </div>
 </section>
@@ -254,6 +254,7 @@ table.rd{width:100%;border-collapse:collapse;font-size:14px}
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
 /* ================= constants ================= */
 const $ = id => document.getElementById(id);
@@ -275,7 +276,7 @@ const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 
 
 /* ================= standalone (GitHub Pages) ================= */
 const STANDALONE = !(window.claude && window.claude.use);
-const SEED = {"tests": {"t-report-728": {"title": "اختبار المعهد (التقرير)", "op": "728", "bld": "1206", "floor": 2, "date": "", "lab": "المركز القومي لبحوث الإسكان والبناء", "con": "معمار الجوهري للمقاولات", "site": "قطاع (ج) غرب المطار — أكتوبر الجديدة", "notes": "منقول من تقرير المعهد رقم IT-2026-8465", "created": "2026-07-28T10:00:00Z"}, "t-site-2": {"title": "اختبار 2 — قراءات الموقع", "op": "728", "bld": "1206", "floor": 2, "date": "", "lab": "", "con": "معمار الجوهري للمقاولات", "site": "قطاع (ج) غرب المطار — أكتوبر الجديدة", "notes": "القراءات منقولة من ورقتين بخط اليد. البلاطة بين (ج، د) و (15، 16)، والكمرة على محور (12) بين (ج، د). اكتب البحر والسمك من اللوحات الإنشائية وقراءات الـ 24 ساعة.", "created": "2026-12-16T09:00:00Z"}}, "els": {"e-r-s1": {"testId": "t-report-728", "type": "slab", "name": "البلاطة (1)", "loc": {"n1": 4, "n2": 6, "l1": 0, "l2": 3}, "Lt": "3120", "t": "100", "mode": "defl", "g1": ["0", "0.74", "1.43", "1.96", "2.94", "3.34", ""], "g2": ["0", "0.63", "1.30", "1.86", "2.86", "3.52", ""], "note": "", "order": 1, "created": "2026-07-28T10:00:00Z"}, "e-r-s2": {"testId": "t-report-728", "type": "slab", "name": "البلاطة (2)", "loc": {"n1": 13, "n2": 15, "l1": 8, "l2": 11}, "Lt": "3120", "t": "100", "mode": "defl", "g1": ["0", "1.81", "2.58", "3.60", "4.69", "5.23", "2.11"], "g2": ["0", "1.73", "2.81", "3.36", "4.38", "5.04", "1.70"], "note": "ظهرت شروخ شعرية أثناء التحميل وانغلقت بعد الإزالة (حسب التقرير)", "order": 2, "created": "2026-07-28T10:00:00Z"}, "e-r-b5": {"testId": "t-report-728", "type": "beam", "name": "الكمرة", "loc": {"k": "n", "i": 4, "a1": 9, "a2": 12}, "Lt": "3200", "t": "700", "mode": "defl", "g1": ["0", "0.09", "0.19", "0.29", "0.46", "0.51", ""], "g2": ["0", "0.09", "0.19", "0.29", "0.48", "0.53", ""], "note": "", "order": 3, "created": "2026-07-28T10:00:00Z"}, "e-s-slab": {"testId": "t-site-2", "type": "slab", "name": "بلاطة (شروخ سطحية)", "loc": {"n1": 14, "n2": 15, "l1": 2, "l2": 3}, "Lt": "", "t": "100", "mode": "raw", "g1": ["2.91", "3.67", "4.40", "5.37", "6.64", "", ""], "g2": ["1.71", "2.54", "3.36", "4.38", "5.63", "", ""], "flags": ["g1-4"], "note": "من ورقة «بلاطة شروخ سطحية»", "order": 1, "created": "2026-12-16T09:00:00Z"}, "e-s-beam": {"testId": "t-site-2", "type": "beam", "name": "كمرة", "loc": {"k": "n", "i": 11, "a1": 2, "a2": 3}, "Lt": "", "t": "700", "mode": "raw", "g1": ["3.57", "3.76", "3.84", "3.97", "4.08", "", ""], "g2": ["2.33", "2.34", "2.44", "2.58", "2.70", "", ""], "flags": ["g2-0", "g2-1", "g1-2", "g1-3", "g2-3"], "note": "من ورقة «كمرة»", "order": 2, "created": "2026-12-16T09:00:00Z"}}};
+const SEED = {"tests": {"t-report-728": {"title": "اختبار المعهد (التقرير)", "op": "728", "bld": "1206", "floor": 2, "date": "", "lab": "المركز القومي لبحوث الإسكان والبناء", "con": "معمار الجوهري للمقاولات", "site": "قطاع (ج) غرب المطار — أكتوبر الجديدة", "notes": "", "created": "2026-07-28T10:00:00Z"}, "t-site-2": {"title": "اختبار 2 — قراءات الموقع", "op": "728", "bld": "1206", "floor": 2, "date": "", "lab": "", "con": "معمار الجوهري للمقاولات", "site": "قطاع (ج) غرب المطار — أكتوبر الجديدة", "notes": "", "created": "2026-12-16T09:00:00Z"}}, "els": {"e-r-s1": {"testId": "t-report-728", "type": "slab", "name": "البلاطة (1)", "loc": {"n1": 4, "n2": 6, "l1": 0, "l2": 3}, "Lt": "3120", "t": "100", "mode": "defl", "g1": ["0", "0.74", "1.43", "1.96", "2.94", "3.34", ""], "g2": ["0", "0.63", "1.30", "1.86", "2.86", "3.52", ""], "note": "", "order": 1, "created": "2026-07-28T10:00:00Z"}, "e-r-s2": {"testId": "t-report-728", "type": "slab", "name": "البلاطة (2)", "loc": {"n1": 13, "n2": 15, "l1": 8, "l2": 11}, "Lt": "3120", "t": "100", "mode": "defl", "g1": ["0", "1.81", "2.58", "3.60", "4.69", "5.23", "2.11"], "g2": ["0", "1.73", "2.81", "3.36", "4.38", "5.04", "1.70"], "note": "", "order": 2, "created": "2026-07-28T10:00:00Z"}, "e-r-b5": {"testId": "t-report-728", "type": "beam", "name": "الكمرة", "loc": {"k": "n", "i": 4, "a1": 9, "a2": 12}, "Lt": "3200", "t": "700", "mode": "defl", "g1": ["0", "0.09", "0.19", "0.29", "0.46", "0.51", ""], "g2": ["0", "0.09", "0.19", "0.29", "0.48", "0.53", ""], "note": "", "order": 3, "created": "2026-07-28T10:00:00Z"}, "e-s-slab": {"testId": "t-site-2", "type": "slab", "name": "بلاطة", "loc": {"n1": 14, "n2": 15, "l1": 2, "l2": 3}, "Lt": "", "t": "100", "mode": "raw", "g1": ["2.91", "3.67", "4.40", "5.37", "6.64", "", ""], "g2": ["1.71", "2.54", "3.36", "4.38", "5.63", "", ""], "flags": ["g1-4"], "note": "", "order": 1, "created": "2026-12-16T09:00:00Z"}, "e-s-beam": {"testId": "t-site-2", "type": "beam", "name": "كمرة", "loc": {"k": "n", "i": 11, "a1": 2, "a2": 3}, "Lt": "", "t": "700", "mode": "raw", "g1": ["3.57", "3.76", "3.84", "3.97", "4.08", "", ""], "g2": ["2.33", "2.34", "2.44", "2.58", "2.70", "", ""], "flags": ["g2-0", "g2-1", "g1-2", "g1-3", "g2-3"], "note": "", "order": 2, "created": "2026-12-16T09:00:00Z"}}};
 async function saveFile(name, blob) {
   if (dl) { try { await dl.save({ filename: name, data: blob }); return true; } catch (err) { if (err && err.code === 'host_unavailable') showBanner('التطبيق ده مش بيقدر يحفظ ملفات. افتح الصفحة من المتصفح.'); else if (err && err.code !== 'declined') showBanner('تعذّر تنزيل الملف، حاول تاني.'); return false; } }
   if (!STANDALONE) { showBanner('تنزيل الملفات مش متاح في العرض ده. افتح الصفحة من claude.ai في المتصفح.'); return false; }
@@ -302,13 +303,13 @@ function calc(e) {
   let st = 'none', txt = 'لم تُدخل قراءات بعد', rec = null;
   if (dmax != null && lim) {
     const p = dmax / lim;
-    if (p <= 1) { st = final ? 'ok' : 'prog'; txt = final ? `مطابق: أقصى هبوط ${f2(dmax)} مم من ${f2(lim)} مم مسموح (${Math.round(p * 100)}%)` : `جاري: آخر قراءة عند ${STGS[last]} = ${f2(dmax)} مم (${Math.round(p * 100)}% من الحد)`; }
+    if (p <= 1) { st = final ? 'ok' : 'prog'; txt = final ? `مطابق: أقصى هبوط ${f2(dmax)} مم من ${f2(lim)} مم مسموح (${Math.round(p * 100)}%)` : `آخر قراءة عند ${STGS[last]}: ${f2(dmax)} مم (${Math.round(p * 100)}% من الحد)`; }
     else if (av[6] != null) { rec = (dmax - av[6]) / dmax; st = rec >= .75 ? 'ok' : 'ko'; txt = rec >= .75 ? `تجاوز الحد (${f2(dmax)} > ${f2(lim)} مم) لكن الاسترجاع ${Math.round(rec * 100)}% ≥ 75%: مقبول` : `غير مطابق: ${f2(dmax)} مم > ${f2(lim)} مم، والاسترجاع ${(rec * 100).toFixed(1)}% أقل من 75%`; }
     else { st = final ? 'wa' : 'ko2'; txt = final ? `تجاوز الحد (${f2(dmax)} > ${f2(lim)} مم): أدخل قراءة ما بعد الإزالة لحساب الاسترجاع` : `تنبيه: ${f2(dmax)} مم عند ${STGS[last]} تخطّى الحد ${f2(lim)} مم`; }
   } else if (dmax != null) { st = 'prog'; txt = 'أدخل البحر والسمك لحساب الحد المسموح'; }
   return { d1, d2, av, lim, dmax, final, last, rec, st, txt, pct: dmax != null && lim ? dmax / lim : null };
 }
-const ST = { ok: ['ok', 'مطابق', '#16a34a'], ko: ['ko', 'غير مطابق', '#dc2626'], ko2: ['ko', 'تخطّى الحد', '#dc2626'], wa: ['wa', 'ينتظر الإزالة', '#f59e0b'], prog: ['wa', 'جاري', '#f59e0b'], none: ['no', 'بدون قراءات', '#60a5fa'] };
+const ST = { ok: ['ok', 'مطابق', '#16a34a'], ko: ['ko', 'غير مطابق', '#dc2626'], ko2: ['ko', 'تخطّى الحد', '#dc2626'], wa: ['wa', 'ينتظر الإزالة', '#f59e0b'], prog: ['wa', '', '#f59e0b'], none: ['no', 'بدون قراءات', '#60a5fa'] };
 
 /* ================= geometry helpers ================= */
 function rectOf(e) {
@@ -350,7 +351,7 @@ function flush(col, id) {
   const p = prev.then(async () => {
     const src = (col === 'tests' ? S.tests : S.els).get(id);
     if (!db) { cacheLocal(); dirty.delete(key); setSync('محفوظ على هذا الجهاز'); return; }
-    setSync('جاري الحفظ…');
+    setSync('بيتحفظ…');
     try {
       if (src) await db.doc(key).set(plain({ ...src, updatedAt: new Date().toISOString() }));
       else await db.doc(key).delete();
@@ -370,7 +371,7 @@ async function initDb() {
   const C = window.claude;
   if (STANDALONE) {
     if (!S.tests.size) { for (const [k, v] of Object.entries(SEED.tests)) S.tests.set(k, v); for (const [k, v] of Object.entries(SEED.els)) S.els.set(k, v); S.cur = 't-site-2'; cacheLocal(); renderAll(); }
-    showBanner('البيانات بتتحفظ على الجهاز والمتصفح ده بس. عشان تنقلها لجهاز تاني استخدم «نسخة من البيانات» وبعدين «استيراد بيانات».'); setSync('محفوظ على الجهاز'); dbReady = true; return;
+    setSync('محفوظ على الجهاز'); dbReady = true; return;
   }
   C.use('downloads').then(d => dl = d).catch(() => {});
   db = await C.use('db').catch(() => null);
@@ -416,8 +417,8 @@ function renderTests() {
   const t = curTest();
   $('sub').textContent = t ? `عمارة ${t.bld || '—'} · عملية ${t.op || '—'} · سقف الدور ${FLOORS[t.floor] ?? '—'}${t.date ? ' · ' + t.date : ''}` : 'أنشئ اختبارًا للبدء';
 }
-const FIELDS = ['title', 'op', 'bld', 'floor', 'date', 'lab', 'con', 'site', 'notes', 's1r', 's1n', 's2r', 's2n', 's3r', 's3n', 'pdfView', 'pdfAxes', 'pdfTags'];
-const TDEF = { s1r: 'مهندس الشركة', s1n: 'م. تقى ناصر أحمد', s2r: 'الاستشاري', s2n: 'م. علي — مهندس استشاري جامعة الفيوم', s3r: 'ممثل جهة الاختبار', s3n: '', pdfView: 'top', pdfAxes: '1', pdfTags: '1' };
+const FIELDS = ['title', 'op', 'bld', 'floor', 'date', 'lab', 'con', 'site', 'notes', 's1r', 's1n', 's2r', 's2n', 's3r', 's3n', 'pdfView', 'pdfAxes', 'pdfTags', 'pdfDefl'];
+const TDEF = { s1r: 'مهندس الشركة', s1n: 'م. تقى ناصر أحمد', s2r: 'الاستشاري', s2n: 'م. علي — مهندس استشاري جامعة الفيوم', s3r: 'ممثل جهة الاختبار', s3n: '', pdfView: 'top', pdfAxes: '1', pdfTags: '1', pdfDefl: '1' };
 const tv = (t, f) => (t && t[f] != null) ? t[f] : (TDEF[f] ?? '');
 $('f_floor').innerHTML = FLOORS.map((f, i) => `<option value="${i}">سقف الدور ${f}</option>`).join('');
 function renderDetails() {
@@ -461,7 +462,7 @@ function renderList() {
   if (!els.length) { $('list').innerHTML = '<p class="empty">مفيش عناصر لسه. اختار «+ تحديد بلاطة» أو «+ تحديد كمرة»، وبعدين اضغط على مكانها في النموذج.</p>'; return; }
   $('list').innerHTML = els.map(([id, e], i) => {
     const c = calc(e), s = ST[c.st];
-    return `<button class="it${S.sel === id ? ' sel' : ''}" data-id="${esc(id)}"><span class="dot" style="background:${s[2]}"></span><span><b>${i + 1}. ${esc(e.name || '')}</b><small>${esc(locText(e))}</small></span><span class="st" style="color:${s[2]}">${s[1]}${c.pct != null ? ' · ' + Math.round(c.pct * 100) + '%' : ''}</span></button>`;
+    return `<button class="it${S.sel === id ? ' sel' : ''}" data-id="${esc(id)}"><span class="dot" style="background:${s[2]}"></span><span><b>${i + 1}. ${esc(e.name || '')}</b><small>${esc(locText(e))}</small></span><span class="st" style="color:${s[2]}">${[s[1], c.pct != null ? Math.round(c.pct * 100) + '%' : ''].filter(Boolean).join(' · ')}</span></button>`;
   }).join('');
 }
 $('list').addEventListener('click', ev => { const b = ev.target.closest('.it'); if (b) select(b.dataset.id, true); });
@@ -487,24 +488,22 @@ function renderEditor(soft) {
   $('e_t_l').firstChild.textContent = e.type === 'beam' ? 'العمق الكلي t (مم)' : 'السمك t (مم)';
   if (rebuild || !$('e_loc').contains(document.activeElement)) {
     const L = e.loc;
-    if (!L) $('e_loc').innerHTML = '<p class="small" style="color:var(--wa)">المكان لسه ماتحددش. اضغط «تغيير المكان على النموذج» وبعدين اضغط على مكانه في الـ 3D، أو اختار المحاور من هنا.</p><div class="ax3"><button class="btn" id="e_setManual">اختيار المحاور يدويًا</button></div>';
+    if (!L) $('e_loc').innerHTML = '<div class="ax3"><button class="btn" id="e_setManual">اختيار المحاور يدويًا</button></div>';
     else if (e.type === 'slab') $('e_loc').innerHTML = `<div class="ax3" style="grid-template-columns:repeat(4,minmax(0,1fr))"><label>من حرف<select data-k="l1">${optL(L.l1)}</select></label><label>إلى حرف<select data-k="l2">${optL(L.l2)}</select></label><label>من رقم<select data-k="n1">${optN(L.n1)}</select></label><label>إلى رقم<select data-k="n2">${optN(L.n2)}</select></label></div>`;
     else $('e_loc').innerHTML = `<div class="ax3"><label>على محور<select data-k="ax">${NUMS.map((n, i) => `<option value="n${i}"${L.k === 'n' && L.i === i ? ' selected' : ''}>${n}</option>`).join('')}${LETS.map((n, i) => `<option value="l${i}"${L.k === 'l' && L.i === i ? ' selected' : ''}>${n}</option>`).join('')}</select></label><label>من<select data-k="a1">${L.k === 'n' ? optL(L.a1) : optN(L.a1)}</select></label><label>إلى<select data-k="a2">${L.k === 'n' ? optL(L.a2) : optN(L.a2)}</select></label></div>`;
   }
   const m = e.mode || 'raw';
   document.querySelectorAll('.seg button').forEach(b => b.classList.toggle('on', b.dataset.m === m));
-  $('e_modeHint').textContent = m === 'raw' ? 'اكتب قراءة الساعة زي ما هي في الورقة. الهبوط = القراءة ناقص القراءة الابتدائية.' : 'اكتب الهبوط مباشرة بالمليمتر (القراءة الابتدائية = صفر).';
   const c = calc(e);
   if (rebuild || !$('e_rows').querySelector('input')) {
-    $('e_rows').innerHTML = STG.map((s, i) => `<tr><td>${s}</td>${[1, 2].map(g => `<td><input data-g="${g}" data-i="${i}" inputmode="decimal" aria-label="${s} ساعة ${g}"></td>`).join('')}<td><span class="dv" data-dv="${i}"></span><span class="pc" data-pc="${i}"></span></td></tr>`).join('');
+    $('e_rows').innerHTML = STG.map((s, i) => `<tr><td>${s}</td>${[1, 2].map(g => `<td><input data-g="${g}" data-i="${i}" inputmode="decimal" aria-label="${s} ساعة ${g}"></td>`).join('')}<td class="dcol"><span class="dv" data-dv="${i}"></span><span class="pc" data-pc="${i}"></span></td></tr>`).join('');
   }
   const flags = new Set(e.flags || []);
   $('e_rows').querySelectorAll('input').forEach(inp => {
     const g = inp.dataset.g, i = +inp.dataset.i, v = (e['g' + g] || [])[i] ?? '';
     if (document.activeElement !== inp) inp.value = v;
-    inp.classList.toggle('flag', flags.has(`g${g}-${i}`));
+    inp.classList.toggle('flag', flags.has(`g${g}-${i}`)); inp.title = flags.has(`g${g}-${i}`) ? 'راجع الرقم' : '';
   });
-  $('e_flag').hidden = !flags.size;
   for (let i = 0; i < 7; i++) {
     const dv = $('e_rows').querySelector(`[data-dv="${i}"]`), pc = $('e_rows').querySelector(`[data-pc="${i}"]`);
     dv.textContent = i === 0 ? (c.av[0] != null ? '0.00' : '—') : f2(c.av[i]);
@@ -561,9 +560,11 @@ $('e_del').addEventListener('click', () => {
 /* ================= 3D ================= */
 const host = $('v3');
 const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
-const VS = Object.assign({ q: 2, t: 1, h: 2.6, d: 1.6, a: 20 }, (() => { try { return JSON.parse(localStorage.getItem('lt-view') || '{}'); } catch (_) { return {}; } })());
+const VS = Object.assign({ q: 2, t: 1, h: 2.6, d: 1.6, a: 20, hd: 1 }, (() => { try { return JSON.parse(localStorage.getItem('lt-view') || '{}'); } catch (_) { return {}; } })());
 const pr = () => Math.min(3, Math.max(1, devicePixelRatio * (VS.q === 1 ? .75 : VS.q === 3 ? 1.5 : 1)));
 renderer.setPixelRatio(pr());
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 host.prepend(renderer.domElement);
 const lr = new CSS2DRenderer(); lr.domElement.className = 'lbl'; host.appendChild(lr.domElement);
 const scene = new THREE.Scene();
@@ -571,11 +572,24 @@ const dark = () => matchMedia('(prefers-color-scheme: dark)').matches && documen
 const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 400);
 const controls = new OrbitControls(camera, renderer.domElement);
 controls.enableDamping = true; controls.maxPolarAngle = Math.PI * .495; controls.minDistance = 4; controls.maxDistance = 90;
-scene.add(new THREE.HemisphereLight('#ffffff', '#b7c2cf', 1.6));
-const sun = new THREE.DirectionalLight('#ffffff', 1.5); sun.position.set(-18, 34, 22); scene.add(sun);
-const ground = new THREE.Mesh(new THREE.PlaneGeometry(200, 200), new THREE.MeshLambertMaterial({ color: '#dfe5ec' }));
-ground.rotation.x = -Math.PI / 2; scene.add(ground);
-function applyTheme() { const d = dark(); scene.background = new THREE.Color(d ? '#0e1322' : '#eef2f7'); ground.material.color.set(d ? '#1a2133' : '#dfe5ec'); }
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), .04).texture; scene.environmentIntensity = .55;
+const hemi = new THREE.HemisphereLight('#eaf2ff', '#b9a98c', 1.1); scene.add(hemi);
+const sun = new THREE.DirectionalLight('#fff4e2', 2.4); sun.position.set(-20, 38, 24); sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -24, right: 24, top: 18, bottom: -18, near: 5, far: 90 }); sun.shadow.bias = -.0004; sun.shadow.normalBias = .03;
+scene.add(sun); scene.add(sun.target);
+function noiseTex(base, spread, size = 256, rep = 1) {
+  const c = document.createElement('canvas'); c.width = c.height = size; const g = c.getContext('2d'), im = g.createImageData(size, size);
+  for (let i = 0; i < size * size; i++) { const n = (Math.random() - .5) * spread + (Math.random() < .015 ? -spread * 1.5 : 0); for (let k = 0; k < 3; k++) im.data[i * 4 + k] = Math.max(0, Math.min(255, base[k] + n)); im.data[i * 4 + 3] = 255; }
+  g.putImageData(im, 0, 0); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rep, rep); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
+}
+const concTex = noiseTex([196, 199, 202], 26);
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(220, 220), new THREE.MeshStandardMaterial({ map: noiseTex([214, 200, 172], 30, 256, 40), roughness: 1 }));
+ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
+function sky(d) { const c = document.createElement('canvas'); c.width = 2; c.height = 256; const g = c.getContext('2d'), gr = g.createLinearGradient(0, 0, 0, 256);
+  if (d) { gr.addColorStop(0, '#0b1020'); gr.addColorStop(1, '#1b2338'); } else { gr.addColorStop(0, '#9cc3ea'); gr.addColorStop(.55, '#d8e7f5'); gr.addColorStop(1, '#f2ede3'); }
+  g.fillStyle = gr; g.fillRect(0, 0, 2, 256); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; }
+function applyTheme() { const d = dark(); scene.background = sky(d); scene.fog = new THREE.Fog(d ? '#141a2c' : '#e4ebf3', 70, 160); ground.material.color.set(d ? '#5b5a62' : '#ffffff'); hemi.intensity = d ? .7 : 1.1; sun.intensity = d ? 1.2 : 2.4; }
 applyTheme(); matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme);
 new MutationObserver(applyTheme).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 
@@ -585,27 +599,28 @@ const COLS_L = [[262,275],[262,424],[372,424],[385,241],[505,241],[625,234],[505
 const COLS = [...COLS_L, ...COLS_L.map(([x, y]) => [1602 - x, y])];
 const tex = new THREE.TextureLoader().load('tex.jpg'); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
 const TB = [250, 225, 1352, 880];
-const matSlab = new THREE.MeshLambertMaterial({ color: '#c9d1db' });
-const matTop = new THREE.MeshLambertMaterial({ map: tex });
-const matGhost = new THREE.MeshLambertMaterial({ color: '#cfd6df', transparent: true, opacity: .3, depthWrite: false });
-const matCol = new THREE.MeshLambertMaterial({ color: '#9aa6b4' });
-const edgeMat = new THREE.LineBasicMaterial({ color: '#8592a3', transparent: true, opacity: .55 });
+const matSlab = new THREE.MeshStandardMaterial({ map: concTex, color: '#e6e8ea', roughness: .92 });
+const matTop = new THREE.MeshStandardMaterial({ map: tex, roughness: 1 });
+const matGhost = new THREE.MeshStandardMaterial({ map: concTex, color: '#dfe3e8', transparent: true, opacity: .3, depthWrite: false, roughness: .95 });
+const matCol = new THREE.MeshStandardMaterial({ map: concTex, color: '#c3c8ce', roughness: .9 });
+const matBeam = new THREE.MeshStandardMaterial({ map: concTex, color: '#d3d7dc', roughness: .9 });
+const edgeMat = new THREE.LineBasicMaterial({ color: '#7b8594', transparent: true, opacity: .35 });
 const bld = new THREE.Group(); scene.add(bld);
 const elG = new THREE.Group(); scene.add(elG);
 const gridG = new THREE.Group(); scene.add(gridG);
 let ROOF = 9, EX = 150;
-const colGeo = new THREE.BoxGeometry(0.3, FL - TS, 0.3);
+const colGeo = new THREE.BoxGeometry(0.25, FL - TS, 0.5);
 function clear(g) { while (g.children.length) { const c = g.children.pop(); c.traverse(o => { if (o.element) o.element.remove(); if (o.geometry && o.geometry !== colGeo) o.geometry.dispose?.(); }); } }
 function box(r, y, mat) {
   const w = (r[2] - r[0]) * K, d = (r[3] - r[1]) * K, m = new THREE.Mesh(new THREE.BoxGeometry(w, TS, d), mat);
-  m.position.set(X((r[0] + r[2]) / 2), y - TS / 2, Z((r[1] + r[3]) / 2)); bld.add(m);
+  m.position.set(X((r[0] + r[2]) / 2), y - TS / 2, Z((r[1] + r[3]) / 2)); m.castShadow = m.receiveShadow = mat !== matGhost; bld.add(m);
   const e = new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry), edgeMat); e.position.copy(m.position); bld.add(e);
 }
 function topPlane(r, y) {
   const w = (r[2] - r[0]) * K, d = (r[3] - r[1]) * K, g = new THREE.PlaneGeometry(w, d); g.rotateX(-Math.PI / 2);
   const p = g.attributes.position, uv = g.attributes.uv, cx = (r[0] + r[2]) / 2, cy = (r[1] + r[3]) / 2;
   for (let i = 0; i < p.count; i++) { const px = cx + p.getX(i) / K, py = cy + p.getZ(i) / K; uv.setXY(i, (px - TB[0]) / (TB[2] - TB[0]), 1 - (py - TB[1]) / (TB[3] - TB[1])); }
-  const m = new THREE.Mesh(g, matTop); m.position.set(X(cx), y + .003, Z(cy)); bld.add(m);
+  const m = new THREE.Mesh(g, matTop); m.position.set(X(cx), y + .003, Z(cy)); m.receiveShadow = true; bld.add(m);
 }
 const ar = n => String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
 function label(txt, x, y, z, cls, group) { const el = document.createElement('div'); el.className = cls; el.textContent = txt; const o = new CSS2DObject(el); o.position.set(x, y, z); group.add(o); return el; }
@@ -629,14 +644,21 @@ function buildBuilding() {
   let roof = RECTS; for (const h of holes) roof = roof.flatMap(r => sub(r, h));
   for (const r of roof) { box(r, ROOF, matSlab); topPlane(r, ROOF); }
   for (let k = 1; k < n; k++) for (const r of RECTS) box(r, k * FL, matGhost);
-  for (let k = 0; k < n; k++) for (const [x, y] of COLS) { const c = new THREE.Mesh(colGeo, matCol); c.position.set(X(x), k * FL + (FL - TS) / 2, Z(y)); bld.add(c); }
+  const inside = (px, py) => RECTS.some(r => px >= r[0] - 2 && px <= r[2] + 2 && py >= r[1] - 2 && py <= r[3] + 2);
+  const bD = .45, bW = .22;
+  for (let k = 1; k <= n; k++) {
+    const yb = k * FL - TS - bD / 2, mat = k === n ? matBeam : matGhost;
+    NX.forEach((px, i) => { for (let j = 0; j < LY.length - 1; j++) { const a = LY[j], b = LY[j + 1]; if (!inside(px, a) || !inside(px, b) || !inside(px, (a + b) / 2)) continue; const L = (b - a) * K; const m = new THREE.Mesh(new THREE.BoxGeometry(bW, bD, L), mat); m.position.set(X(px), yb, Z((a + b) / 2)); m.castShadow = m.receiveShadow = k === n; bld.add(m); } });
+    LY.forEach((py, j) => { for (let i = 0; i < NX.length - 1; i++) { const a = NX[i], b = NX[i + 1]; if (!inside(a, py) || !inside(b, py) || !inside((a + b) / 2, py)) continue; const L = (b - a) * K; const m = new THREE.Mesh(new THREE.BoxGeometry(L, bD, bW), mat); m.position.set(X((a + b) / 2), yb, Z(py)); m.castShadow = m.receiveShadow = k === n; bld.add(m); } });
+  }
+  for (let k = 0; k < n; k++) for (const [x, y] of COLS) { const c = new THREE.Mesh(colGeo, matCol); c.castShadow = c.receiveShadow = true; c.position.set(X(x), k * FL + (FL - TS) / 2, Z(y)); bld.add(c); }
   const dash = new THREE.LineDashedMaterial({ color: '#334155', dashSize: .5, gapSize: .25, transparent: true, opacity: .45 });
   const yG = ROOF + .02, zA = Z(200), zB = Z(905), xA = X(225), xB = X(1380);
   NX.forEach((px, i) => { const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(X(px), yG, zA), new THREE.Vector3(X(px), yG, zB)]), dash); l.computeLineDistances(); gridG.add(l); label(ar(NUMS[i]), X(px), yG, zA - .5, 'ax', gridG); label(ar(NUMS[i]), X(px), yG, zB + .5, 'ax', gridG); });
   LY.forEach((py, i) => { const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(xA, yG, Z(py)), new THREE.Vector3(xB, yG, Z(py))]), dash); l.computeLineDistances(); gridG.add(l); label(LETS[i], xA - .5, yG, Z(py), 'ax', gridG); label(LETS[i], xB + .5, yG, Z(py), 'ax', gridG); });
   if (!fly) setView(curView, true);
 }
-const bagGeo = new THREE.BoxGeometry(.42, .11, .62), bagMat = new THREE.MeshLambertMaterial({ color: '#d9c7a3' });
+const bagGeo = new THREE.BoxGeometry(.42, .11, .62), bagMat = new THREE.MeshStandardMaterial({ map: noiseTex([196, 172, 128], 22, 64), roughness: .95 });
 /* dial gauge equipment */
 function faceTex() {
   const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d');
@@ -697,23 +719,23 @@ function rebuildScene() {
   testEls().forEach(([id, e], idx) => {
     let m, w, d, beam = false;
     if (e.type === 'slab') { const r = rectOf(e); if (!r) return; w = (r[2] - r[0]) * K; d = (r[3] - r[1]) * K;
-      m = new THREE.Mesh(new THREE.BoxGeometry(w, TS, d, 20, 1, 20), new THREE.MeshStandardMaterial({ color: IDLE, roughness: .7 }));
+      m = new THREE.Mesh(new THREE.BoxGeometry(w, TS, d, 20, 1, 20), new THREE.MeshStandardMaterial({ map: concTex, color: IDLE, roughness: .8 }));
       m.position.set(X((r[0] + r[2]) / 2), ROOF - TS / 2 + .004, Z((r[1] + r[3]) / 2));
     } else { const b = beamOf(e); if (!b) return; beam = true; const along = b.x0 === b.x1; const L = Math.max(.3, Math.hypot(b.x1 - b.x0, b.y1 - b.y0) * K);
       w = along ? .25 : L; d = along ? L : .25;
       const depth = Math.min(1.2, Math.max(.3, (num(e.t) || 700) / 1000));
-      m = new THREE.Mesh(new THREE.BoxGeometry(w, depth, d, along ? 1 : 24, 1, along ? 24 : 1), new THREE.MeshStandardMaterial({ color: IDLE, roughness: .6 }));
+      m = new THREE.Mesh(new THREE.BoxGeometry(w, depth, d, along ? 1 : 24, 1, along ? 24 : 1), new THREE.MeshStandardMaterial({ map: concTex, color: IDLE, roughness: .8 }));
       m.position.set(X((b.x0 + b.x1) / 2), ROOF - depth / 2, Z((b.y0 + b.y1) / 2)); m.userData.along = along;
     }
     m.userData = { ...m.userData, id, w, d, beam, base: m.geometry.attributes.position.array.slice() };
-    elG.add(m);
+    m.castShadow = m.receiveShadow = true; elG.add(m);
     const tagEl = document.createElement('div'); tagEl.className = 'tg'; tagEl.addEventListener('click', () => select(id, true));
     const tp = new THREE.Vector3(m.position.x + VS.d * .6, ROOF + VS.h, m.position.z + VS.d);
     const tag = new CSS2DObject(tagEl); tag.position.copy(tp); tag.visible = !!VS.t; elG.add(tag);
     const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(m.position.x, ROOF + .05, m.position.z), new THREE.Vector3(tp.x, tp.y - .15, tp.z)]), new THREE.LineBasicMaterial({ color: '#1240e0' }));
     line.visible = !!VS.t; elG.add(line);
     const n = beam ? 40 : 120;
-    const bags = new THREE.InstancedMesh(bagGeo, bagMat, n); bags.count = 0; elG.add(bags);
+    const bags = new THREE.InstancedMesh(bagGeo, bagMat, n); bags.count = 0; bags.castShadow = true; elG.add(bags);
     const floorY = ROOF - FL, under = beam ? ROOF - Math.min(1.2, Math.max(.3, (num(e.t) || 700) / 1000)) : ROOF - TS;
     const P = m.position, along = m.userData.along;
     const off = beam ? (along ? [[0, -.35], [0, .35]] : [[-.35, 0], [.35, 0]]) : [[-.3, 0], [.3, 0]];
@@ -737,8 +759,8 @@ function updateScene() {
     const fz = (x, z) => beam ? Math.max(0, Math.sin(Math.PI * ((along ? z / d : x / w) + .5))) : Math.max(0, Math.sin(Math.PI * (x / w + .5)) * Math.sin(Math.PI * (z / d + .5)));
     for (let i = 0; i < p.count; i++) { const x = base[i * 3], y = base[i * 3 + 1], z = base[i * 3 + 2]; p.setXYZ(i, x, y - v / 1000 * ex * fz(x, z), z); }
     p.needsUpdate = true; o.m.geometry.computeVertexNormals();
-    o.m.material.color.set(c.st === 'none' ? IDLE : st[2]);
-    o.tagEl.innerHTML = `${o.idx + 1}. ${esc(e.name || '')}<i style="color:${st[2]}">${st[1]}${c.pct != null ? ' · ' + Math.round(c.pct * 100) + '%' : ''}</i>`;
+    o.m.material.color.set(c.st === 'none' ? IDLE : st[2]); if (underMode) o.m.material.color.lerp(new THREE.Color('#e6e8ea'), .55);
+    o.tagEl.innerHTML = `${o.idx + 1}. ${esc(e.name || '')}<i style="color:${st[2]}">${[st[1], c.pct != null ? Math.round(c.pct * 100) + '%' : ''].filter(Boolean).join(' · ') || '&nbsp;'}</i>`;
     const per = beam ? 10 : 30, cnt = Math.round(BAGF[s] * per * 4), cols = beam ? 1 : 6;
     for (let i = 0; i < cnt; i++) {
       const L = Math.floor(i / per), j = i % per, r = Math.floor(j / cols), cc = j % cols, rows = per / cols;
@@ -761,7 +783,7 @@ let curView = 'all', fly = null;
 function limits(under) {
   if (under) { controls.minPolarAngle = Math.PI * .52; controls.maxPolarAngle = Math.PI * .97; controls.minDistance = .08; controls.maxDistance = 3.2; matGhost.opacity = 1; matGhost.depthWrite = true; matGhost.transparent = false; }
   else { controls.minPolarAngle = 0; controls.maxPolarAngle = Math.PI * .495; controls.minDistance = 4; controls.maxDistance = 90; matGhost.opacity = .3; matGhost.depthWrite = false; matGhost.transparent = true; }
-  matGhost.needsUpdate = true; underMode = under; document.body.classList.toggle('under', under); $('camUnder').classList.toggle('on', under);
+  matGhost.needsUpdate = true; underMode = under; if (typeof meshes !== 'undefined') updateScene(); document.body.classList.toggle('under', under); $('camUnder').classList.toggle('on', under);
 }
 let underMode = false;
 function underView(id) {
@@ -777,10 +799,13 @@ function applyVS(first) {
   $('vq').value = VS.q; $('vt').value = VS.t; $('vh').value = VS.h; $('vd').value = VS.d; $('va').value = VS.a;
   $('vhT').textContent = (+VS.h).toFixed(1) + ' م'; $('vdT').textContent = (+VS.d).toFixed(1) + ' م'; $('vaT').textContent = VS.a + 'px';
   host.style.setProperty('--axs', VS.a + 'px');
-  renderer.setPixelRatio(pr()); renderer.setSize(host.clientWidth, host.clientHeight, false);
+  renderer.setPixelRatio(pr()); renderer.setSize(host.clientWidth, host.clientHeight, false); renderer.shadowMap.enabled = VS.q > 1; scene.traverse(o => { if (o.material) o.material.needsUpdate = true; });
   try { localStorage.setItem('lt-view', JSON.stringify(VS)); } catch (_) {}
   if (!first) rebuildScene();
 }
+function applyHD() { document.querySelector('table.rd').classList.toggle('hideD', !!VS.hd); $('dColT').textContent = VS.hd ? 'إظهار عمود الهبوط' : 'إخفاء عمود الهبوط'; }
+$('dColT').addEventListener('click', () => { VS.hd = VS.hd ? 0 : 1; try { localStorage.setItem('lt-view', JSON.stringify(VS)); } catch (_) {} applyHD(); });
+applyHD();
 $('vsBtn').addEventListener('click', () => { const h = $('vs').hidden = !$('vs').hidden; $('vsBtn').setAttribute('aria-expanded', String(!h)); $('vsBtn').classList.toggle('on', !h); });
 $('vq').addEventListener('change', e => { VS.q = +e.target.value; applyVS(); });
 $('vt').addEventListener('change', e => { VS.t = +e.target.value; applyVS(); });
@@ -856,7 +881,7 @@ function loadScript(src) { return new Promise((res, rej) => { if (document.query
 function vcls(st) { return st === 'ok' ? 'ok' : (st === 'ko' || st === 'ko2') ? 'ko' : 'wa'; }
 async function exportPdf() {
   const t = curTest(); if (!t) return;
-  const btn = $('pdfBtn'); btn.disabled = true; btn.textContent = 'جاري التجهيز…';
+  const btn = $('pdfBtn'); btn.disabled = true; btn.textContent = 'بيتجهّز…';
   try {
     await Promise.all([loadScript('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js'), loadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js')]);
     await document.fonts.ready;
@@ -915,20 +940,20 @@ async function exportPdf() {
       <tr><td>المقاول</td><td>${esc(t.con)}</td><td>الموقع / المشروع</td><td>${esc(t.site)}</td></tr>
       ${t.notes ? `<tr><td>ملاحظات</td><td colspan="3">${esc(t.notes)}</td></tr>` : ''}</table>`;
     const summary = `<table><tr><th>#</th><th>العنصر</th><th>المكان</th><th>Lt / t (مم)</th><th>الحد (مم)</th><th>أقصى هبوط (مم)</th><th>% من الحد</th><th>الاسترجاع</th><th>الحكم</th></tr>
-      ${els.map(([, e], i) => { const c = calc(e); return `<tr><td>${i + 1}</td><td class="r">${esc(e.name)}</td><td class="r">${esc(locText(e))}</td><td>${esc(e.Lt)} / ${esc(e.t)}</td><td>${c.lim ? f2(c.lim) : '—'}</td><td>${f2(c.dmax)}${c.final ? '' : ' *'}</td><td>${c.pct != null ? Math.round(c.pct * 100) + '%' : '—'}</td><td>${c.rec != null ? (c.rec * 100).toFixed(1) + '%' : '—'}</td><td class="${vcls(c.st)}">${ST[c.st][1]}</td></tr>`; }).join('')}</table>
-      <p style="font-size:11px;color:#5b6478;margin:6px 0 0">الحد المسموح = Lt² ÷ (20000 × t). * القيمة من آخر مرحلة مسجّلة، لأن قراءة الـ 24 ساعة لسه ماتسجّلتش.</p>`;
-    const elTable = (e, i) => { const c = calc(e), m = e.mode || 'raw';
+      ${els.map(([, e], i) => { const c = calc(e); return `<tr><td>${i + 1}</td><td class="r">${esc(e.name)}</td><td class="r">${esc(locText(e))}</td><td>${esc(e.Lt)} / ${esc(e.t)}</td><td>${c.lim ? f2(c.lim) : '—'}</td><td>${f2(c.dmax)}</td><td>${c.pct != null ? Math.round(c.pct * 100) + '%' : '—'}</td><td>${c.rec != null ? (c.rec * 100).toFixed(1) + '%' : '—'}</td><td class="${vcls(c.st)}">${ST[c.st][1] || (c.pct != null ? Math.round(c.pct * 100) + '%' : '—')}</td></tr>`; }).join('')}</table>
+`;
+    const elTable = (e, i) => { const c = calc(e), m = e.mode || 'raw', sd = tv(t, 'pdfDefl') !== '0';
       return `<h2>${i + 1}. ${esc(e.name)} — ${esc(locText(e))}</h2>
       <p style="margin:0 0 6px;font-size:12px">النوع: ${e.type === 'slab' ? 'بلاطة' : 'كمرة'} · Lt = ${esc(e.Lt)} مم · t = ${esc(e.t)} مم · الحد المسموح = ${c.lim ? f2(c.lim) : '—'} مم · ${m === 'raw' ? 'القراءات كما على الساعة' : 'القراءات هبوط مباشر'}</p>
-      <table><tr><th>المرحلة</th><th>نسبة الحمل</th><th>قراءة ساعة 1</th><th>قراءة ساعة 2</th><th>هبوط 1</th><th>هبوط 2</th><th>متوسط الهبوط</th><th>% من الحد</th></tr>
-      ${STG.map((s, k) => `<tr><td class="r">${s}</td><td>${['0%', '25%', '50%', '75%', '100%', '100%', '0%'][k]}</td><td>${esc((e.g1 || [])[k] || '—')}</td><td>${esc((e.g2 || [])[k] || '—')}</td><td>${f2(c.d1[k])}</td><td>${f2(c.d2[k])}</td><td><b>${f2(c.av[k])}</b></td><td>${k > 0 && k < 6 && c.av[k] != null && c.lim ? Math.round(c.av[k] / c.lim * 100) + '%' : '—'}</td></tr>`).join('')}</table>
+      <table><tr><th>المرحلة</th><th>نسبة الحمل</th><th>قراءة ساعة 1</th><th>قراءة ساعة 2</th>${sd ? '<th>هبوط 1</th><th>هبوط 2</th><th>متوسط الهبوط</th>' : ''}<th>% من الحد</th></tr>
+      ${STG.map((s, k) => `<tr><td class="r">${s}</td><td>${['0%', '25%', '50%', '75%', '100%', '100%', '0%'][k]}</td><td>${esc((e.g1 || [])[k] || '—')}</td><td>${esc((e.g2 || [])[k] || '—')}</td>${sd ? `<td>${f2(c.d1[k])}</td><td>${f2(c.d2[k])}</td><td><b>${f2(c.av[k])}</b></td>` : ''}<td>${k > 0 && k < 6 && c.av[k] != null && c.lim ? Math.round(c.av[k] / c.lim * 100) + '%' : '—'}</td></tr>`).join('')}</table>
       <p class="${vcls(c.st)}" style="margin:6px 0 0;font-size:13px">${esc(c.txt)}</p>${e.note ? `<p style="font-size:12px;margin:4px 0 0">ملاحظة: ${esc(e.note)}</p>` : ''}`; };
     const sigs = [1, 2, 3].map(k => [tv(t, 's' + k + 'r'), tv(t, 's' + k + 'n')]).filter(([r]) => String(r).trim());
     const sigHtml = sigs.length ? `<div class="sig" style="grid-template-columns:repeat(${sigs.length},1fr)">${sigs.map(([r, n]) => `<div><b>${esc(r)}</b><br>${esc(n) || '&nbsp;'}<br><span style="color:#5b6478;font-size:11px">التوقيع: ..................</span></div>`).join('')}</div>` : '';
     const pages = [];
     pages.push(`<h1>نتائج اختبار التحميل — عمارة ${esc(t.bld)} · سقف الدور ${esc(fl)}</h1><h2>تفاصيل العملية</h2>${meta}<h2>ملخص النتائج</h2>${summary}`);
-    pages.push(`<h2 style="margin-top:0">أماكن الاختبار — سقف الدور ${esc(fl)}</h2><img src="${shot}" style="width:100%;display:block;margin:0 auto"><p style="font-size:11px;color:#5b6478;margin:4px 0 0;text-align:center">الأرقام على الصورة هي أرقام العناصر في جدول الملخص · نموذج تقريبي من لوحة المحاور</p>
-      <table style="margin-top:12px"><tr><th>#</th><th>العنصر</th><th>المكان</th><th>الحكم</th></tr>${els.map(([, e], i) => { const c = calc(e); return `<tr><td>${i + 1}</td><td class="r">${esc(e.name)}</td><td class="r">${esc(locText(e))}</td><td class="${vcls(c.st)}">${ST[c.st][1]}</td></tr>`; }).join('')}</table>`);
+    pages.push(`<h2 style="margin-top:0">أماكن الاختبار — سقف الدور ${esc(fl)}</h2><img src="${shot}" style="width:100%;display:block;margin:0 auto">
+      <table style="margin-top:12px"><tr><th>#</th><th>العنصر</th><th>المكان</th><th>الحكم</th></tr>${els.map(([, e], i) => { const c = calc(e); return `<tr><td>${i + 1}</td><td class="r">${esc(e.name)}</td><td class="r">${esc(locText(e))}</td><td class="${vcls(c.st)}">${ST[c.st][1] || (c.pct != null ? Math.round(c.pct * 100) + '%' : '—')}</td></tr>`; }).join('')}</table>`);
     for (let i = 0; i < els.length; i += 2) pages.push(els.slice(i, i + 2).map(([, e], k) => elTable(e, i + k)).join('<div style="height:14px"></div>') + (i + 2 >= els.length ? sigHtml : ''));
     if (!els.length) pages[0] += sigHtml;
     const root = $('pdfRoot');
