@@ -100,6 +100,9 @@ button{cursor:pointer}
     <label>المحاور في الصورة<select id="f_pdfAxes"><option value="1">تظهر</option><option value="0">لا</option></select></label>
     <label>أعمدة الهبوط في جدول القراءات<select id="f_pdfDefl"><option value="1">تظهر</option><option value="0">مخفية</option></select></label>
     <label>أسماء العناصر في الصورة<select id="f_pdfTags"><option value="1">تظهر بعيد عن العنصر</option><option value="num">أرقام بس</option><option value="0">لا</option></select></label>
+    <label>الحكم (مطابق / ينتظر الإزالة…) في التقرير<select id="f_pdfVerd"><option value="0">مخفي</option><option value="1">يظهر</option></select></label>
+    <label>الحد المسموح ونسبة التجاوز والاسترجاع<select id="f_pdfLim"><option value="0">مخفية</option><option value="1">تظهر</option></select></label>
+    <label>البحر Lt والسمك t في التقرير<select id="f_pdfLt"><option value="1">يظهروا</option><option value="0">مخفيين</option></select></label>
   </div>
   <div class="row"><button class="btn" id="closeDet">إغلاق</button><button class="btn" id="delTest" style="color:var(--ko)">حذف الاختبار</button><span class="cf" id="delTestC" hidden><button class="btn" id="delTestY" style="background:var(--ko);color:#fff;border-color:var(--ko)">تأكيد حذف الاختبار وكل عناصره</button><button class="btn" id="delTestN">إلغاء</button></span></div>
 </section>
@@ -460,8 +463,8 @@ function renderTests() {
   const t = curTest();
   $('sub').textContent = t ? `عمارة ${t.bld || '—'} · عملية ${t.op || '—'} · سقف الدور ${FLOORS[t.floor] ?? '—'}${t.date ? ' · ' + t.date : ''}` : 'أنشئ اختبارًا للبدء';
 }
-const FIELDS = ['title', 'op', 'bld', 'floor', 'date', 'lab', 'con', 'site', 'notes', 's1r', 's1n', 's2r', 's2n', 's3r', 's3n', 'pdfView', 'pdfAxes', 'pdfTags', 'pdfDefl'];
-const TDEF = { s1r: 'مهندس الشركة', s1n: 'م. تقى ناصر أحمد', s2r: 'الاستشاري', s2n: 'م. علي — مهندس استشاري جامعة الفيوم', s3r: 'ممثل جهة الاختبار', s3n: '', pdfView: 'top', pdfAxes: '1', pdfTags: '1', pdfDefl: '1' };
+const FIELDS = ['title', 'op', 'bld', 'floor', 'date', 'lab', 'con', 'site', 'notes', 's1r', 's1n', 's2r', 's2n', 's3r', 's3n', 'pdfView', 'pdfAxes', 'pdfTags', 'pdfDefl', 'pdfVerd', 'pdfLim', 'pdfLt'];
+const TDEF = { s1r: 'مهندس الشركة', s1n: 'م. تقى ناصر أحمد', s2r: 'الاستشاري', s2n: 'م. علي — مهندس استشاري جامعة الفيوم', s3r: 'ممثل جهة الاختبار', s3n: '', pdfView: 'top', pdfAxes: '1', pdfTags: '1', pdfDefl: '1', pdfVerd: '0', pdfLim: '0', pdfLt: '1' };
 const tv = (t, f) => (t && t[f] != null) ? t[f] : (TDEF[f] ?? '');
 $('f_floor').innerHTML = FLOORS.map((f, i) => `<option value="${i}">سقف الدور ${f}</option>`).join('');
 function renderDetails() {
@@ -935,6 +938,8 @@ function loadScript(src) { return new Promise((res, rej) => { if (document.query
 function vcls(st) { return st === 'ok' ? 'ok' : (st === 'ko' || st === 'ko2') ? 'ko' : 'wa'; }
 async function exportPdf() {
   const t = curTest(); if (!t) return;
+  const sv = tv(t, 'pdfVerd') === '1', sl = tv(t, 'pdfLim') === '1', sLt = tv(t, 'pdfLt') !== '0';
+  const vtx = c => ST[c.st][1] || (c.pct != null ? Math.round(c.pct * 100) + '%' : '—');
   const btn = $('pdfBtn'); btn.disabled = true; btn.textContent = 'بيتجهّز…'; $('mainMenuB').textContent = '⏳ PDF…';
   try {
     await Promise.all([loadScript('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js'), loadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js')]);
@@ -965,7 +970,7 @@ async function exportPdf() {
     }
     const tmode = tv(t, 'pdfTags');
     for (const [id, o] of meshes) {
-      const e = S.els.get(id); if (!e) continue; const col = ST[calc(e).st][2];
+      const e = S.els.get(id); if (!e) continue; const col = sv ? ST[calc(e).st][2] : '#1240e0';
       const [ex, ey] = P2(new THREE.Vector3(o.m.position.x, ROOF + .05, o.m.position.z));
       cx.strokeStyle = col; cx.lineWidth = 5; cx.setLineDash([]);
       const b = new THREE.Box3().setFromObject(o.m), corners = [[b.min.x, b.min.z], [b.max.x, b.min.z], [b.max.x, b.max.z], [b.min.x, b.max.z]].map(([x, z]) => P2(new THREE.Vector3(x, ROOF + .06, z)));
@@ -993,21 +998,21 @@ async function exportPdf() {
       <tr><td>تاريخ الاختبار</td><td>${esc(t.date)}</td><td>جهة الاختبار</td><td>${esc(t.lab)}</td></tr>
       <tr><td>المقاول</td><td>${esc(t.con)}</td><td>الموقع / المشروع</td><td>${esc(t.site)}</td></tr>
       ${t.notes ? `<tr><td>ملاحظات</td><td colspan="3">${esc(t.notes)}</td></tr>` : ''}</table>`;
-    const summary = `<table><tr><th>#</th><th>العنصر</th><th>المكان</th><th>Lt / t (مم)</th><th>الحد (مم)</th><th>أقصى هبوط (مم)</th><th>% من الحد</th><th>الاسترجاع</th><th>الحكم</th></tr>
-      ${els.map(([, e], i) => { const c = calc(e); return `<tr><td>${i + 1}</td><td class="r">${esc(e.name)}</td><td class="r">${esc(locText(e))}</td><td>${esc(e.Lt)} / ${esc(e.t)}</td><td>${c.lim ? f2(c.lim) : '—'}</td><td>${f2(c.dmax)}</td><td>${c.pct != null ? Math.round(c.pct * 100) + '%' : '—'}</td><td>${c.rec != null ? (c.rec * 100).toFixed(1) + '%' : '—'}</td><td class="${vcls(c.st)}">${ST[c.st][1] || (c.pct != null ? Math.round(c.pct * 100) + '%' : '—')}</td></tr>`; }).join('')}</table>
+    const summary = `<table><tr><th>#</th><th>العنصر</th><th>المكان</th>${sLt ? '<th>البحر Lt (مم)</th><th>السمك / العمق t (مم)</th>' : ''}${sl ? '<th>الحد (مم)</th>' : ''}<th>أقصى هبوط (مم)</th>${sl ? '<th>% من الحد</th><th>الاسترجاع</th>' : ''}${sv ? '<th>الحكم</th>' : ''}</tr>
+      ${els.map(([, e], i) => { const c = calc(e); return `<tr><td>${i + 1}</td><td class="r">${esc(e.name)}</td><td class="r">${esc(locText(e))}</td>${sLt ? `<td>${esc(e.Lt) || '—'}</td><td>${esc(e.t) || '—'}</td>` : ''}${sl ? `<td>${c.lim ? f2(c.lim) : '—'}</td>` : ''}<td>${f2(c.dmax)}</td>${sl ? `<td>${c.pct != null ? Math.round(c.pct * 100) + '%' : '—'}</td><td>${c.rec != null ? (c.rec * 100).toFixed(1) + '%' : '—'}</td>` : ''}${sv ? `<td class="${vcls(c.st)}">${vtx(c)}</td>` : ''}</tr>`; }).join('')}</table>
 `;
     const elTable = (e, i) => { const c = calc(e), m = e.mode || 'raw', sd = tv(t, 'pdfDefl') !== '0';
       return `<h2>${i + 1}. ${esc(e.name)} — ${esc(locText(e))}</h2>
-      <p style="margin:0 0 6px;font-size:12px">النوع: ${e.type === 'slab' ? 'بلاطة' : 'كمرة'} · Lt = ${esc(e.Lt)} مم · t = ${esc(e.t)} مم · الحد المسموح = ${c.lim ? f2(c.lim) : '—'} مم · ${m === 'raw' ? 'القراءات كما على الساعة' : 'القراءات هبوط مباشر'}</p>
-      <table><tr><th>المرحلة</th><th>نسبة الحمل</th><th>قراءة ساعة 1</th><th>قراءة ساعة 2</th>${sd ? '<th>هبوط 1</th><th>هبوط 2</th><th>متوسط الهبوط</th>' : ''}<th>% من الحد</th></tr>
-      ${STG.map((s, k) => `<tr><td class="r">${s}</td><td>${['0%', '25%', '50%', '75%', '100%', '100%', '0%'][k]}</td><td>${esc((e.g1 || [])[k] || '—')}</td><td>${esc((e.g2 || [])[k] || '—')}</td>${sd ? `<td>${f2(c.d1[k])}</td><td>${f2(c.d2[k])}</td><td><b>${f2(c.av[k])}</b></td>` : ''}<td>${k > 0 && k < 6 && c.av[k] != null && c.lim ? Math.round(c.av[k] / c.lim * 100) + '%' : '—'}</td></tr>`).join('')}</table>
-      <p class="${vcls(c.st)}" style="margin:6px 0 0;font-size:13px">${esc(c.txt)}</p>${e.note ? `<p style="font-size:12px;margin:4px 0 0">ملاحظة: ${esc(e.note)}</p>` : ''}`; };
+      <p style="margin:0 0 6px;font-size:12px">${[`النوع: ${e.type === 'slab' ? 'بلاطة' : 'كمرة'}`, sLt ? `البحر Lt = ${esc(e.Lt) || '—'} مم · ${e.type === 'beam' ? 'العمق' : 'السمك'} t = ${esc(e.t) || '—'} مم` : '', sl ? `الحد المسموح = ${c.lim ? f2(c.lim) : '—'} مم` : '', m === 'raw' ? 'القراءات كما على الساعة' : 'القراءات هبوط مباشر'].filter(Boolean).join(' · ')}</p>
+      <table><tr><th>المرحلة</th><th>نسبة الحمل</th><th>قراءة ساعة 1</th><th>قراءة ساعة 2</th>${sd ? '<th>هبوط 1</th><th>هبوط 2</th><th>متوسط الهبوط</th>' : ''}${sl ? '<th>% من الحد</th>' : ''}</tr>
+      ${STG.map((s, k) => `<tr><td class="r">${s}</td><td>${['0%', '25%', '50%', '75%', '100%', '100%', '0%'][k]}</td><td>${esc((e.g1 || [])[k] || '—')}</td><td>${esc((e.g2 || [])[k] || '—')}</td>${sd ? `<td>${f2(c.d1[k])}</td><td>${f2(c.d2[k])}</td><td><b>${f2(c.av[k])}</b></td>` : ''}${sl ? `<td>${k > 0 && k < 6 && c.av[k] != null && c.lim ? Math.round(c.av[k] / c.lim * 100) + '%' : '—'}</td>` : ''}</tr>`).join('')}</table>
+      ${sv ? `<p class="${vcls(c.st)}" style="margin:6px 0 0;font-size:13px">${esc(c.txt)}</p>` : ''}${e.note ? `<p style="font-size:12px;margin:4px 0 0">ملاحظة: ${esc(e.note)}</p>` : ''}`; };
     const sigs = [1, 2, 3].map(k => [tv(t, 's' + k + 'r'), tv(t, 's' + k + 'n')]).filter(([r]) => String(r).trim());
     const sigHtml = sigs.length ? `<div class="sig" style="grid-template-columns:repeat(${sigs.length},1fr)">${sigs.map(([r, n]) => `<div><b>${esc(r)}</b><br>${esc(n) || '&nbsp;'}<br><span style="color:#5b6478;font-size:11px">التوقيع: ..................</span></div>`).join('')}</div>` : '';
     const pages = [];
     pages.push(`<h1>نتائج اختبار التحميل — عمارة ${esc(t.bld)} · سقف الدور ${esc(fl)}</h1><h2>تفاصيل العملية</h2>${meta}<h2>ملخص النتائج</h2>${summary}`);
     pages.push(`<h2 style="margin-top:0">أماكن الاختبار — سقف الدور ${esc(fl)}</h2><img src="${shot}" style="width:100%;display:block;margin:0 auto">
-      <table style="margin-top:12px"><tr><th>#</th><th>العنصر</th><th>المكان</th><th>الحكم</th></tr>${els.map(([, e], i) => { const c = calc(e); return `<tr><td>${i + 1}</td><td class="r">${esc(e.name)}</td><td class="r">${esc(locText(e))}</td><td class="${vcls(c.st)}">${ST[c.st][1] || (c.pct != null ? Math.round(c.pct * 100) + '%' : '—')}</td></tr>`; }).join('')}</table>`);
+      <table style="margin-top:12px"><tr><th>#</th><th>العنصر</th><th>المكان</th>${sLt ? '<th>البحر Lt (مم)</th><th>السمك / العمق t (مم)</th>' : ''}${sv ? '<th>الحكم</th>' : ''}</tr>${els.map(([, e], i) => { const c = calc(e); return `<tr><td>${i + 1}</td><td class="r">${esc(e.name)}</td><td class="r">${esc(locText(e))}</td>${sLt ? `<td>${esc(e.Lt) || '—'}</td><td>${esc(e.t) || '—'}</td>` : ''}${sv ? `<td class="${vcls(c.st)}">${vtx(c)}</td>` : ''}</tr>`; }).join('')}</table>`);
     for (let i = 0; i < els.length; i += 2) pages.push(els.slice(i, i + 2).map(([, e], k) => elTable(e, i + k)).join('<div style="height:14px"></div>') + (i + 2 >= els.length ? sigHtml : ''));
     if (!els.length) pages[0] += sigHtml;
     const root = $('pdfRoot');
